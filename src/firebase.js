@@ -5,7 +5,7 @@ import { getFirestore } from "firebase/firestore";
 import { getStorage } from "firebase/storage";
 
 const firebaseConfig = {
-  apiKey: "AIzaSyBtjREJs90hhgGGBktPPD1ixf0JeJshUdI",
+  apiKey: "AIzaSyBtJREJs90hhgGGBktPPD1ixf0JeJshUdI",
   authDomain: "zelvon-studios.firebaseapp.com",
   projectId: "zelvon-studios",
   storageBucket: "zelvon-studios.firebasestorage.app",
@@ -19,4 +19,5 @@ const app = getApps().length ? getApp() : initializeApp(firebaseConfig);
 export const auth = getAuth(app);
 export const db = getFirestore(app);
 export const storage = getStorage(app);
+
 export default app;
