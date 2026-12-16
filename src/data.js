@@ -10,7 +10,7 @@ export const services = [
 export const navItems = [
   ["Home", "/"], ["About", "/about"], ["Services", "/services"], ["Team", "/team"],
   ["News", "/news"], ["Presentations", "/presentations"], ["Reviews", "/reviews"],
-  ["FAQ", "/faq"], ["Contact", "/contact"]
+  ["FAQ", "/faq"], ["Contact", "/contact"], ["Zelvon AI", "/ai"]
 ];
 
 export const impactItems = [
