@@ -1,5 +1,5 @@
 
-import React, { useEffect, useState } from "react";
+import React, { createContext, useContext, useEffect, useState } from "react";
 import {
   HashRouter, Link, NavLink, Route, Routes,
   useLocation, useNavigate
@@ -20,11 +20,13 @@ import {
   signOut
 } from "firebase/auth";
 import { auth, db } from "./firebase";
-import { doc, getDoc } from "firebase/firestore";
+import { collection, doc, getDoc, onSnapshot } from "firebase/firestore";
+import { BarChart, Bar, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 import { FounderTools, StudioTools } from "./Portal";
 import { services, navItems, impactItems, galleryImages } from "./data";
 
 const FOUNDER_UID = "Ud7nDLSttxScaejS4bNeLB1v1ea2";
+const SiteContentContext = createContext({});
 const iconMap = { MessagesSquare, Share2, PanelsTopLeft, Gamepad2, Bot, Sparkles };
 const ease = [0.22, 1, 0.36, 1];
 
@@ -201,6 +203,8 @@ function Footer() {
 }
 
 function Hero() {
+  const siteContent = useContext(SiteContentContext);
+  const home = siteContent.home || {};
   return (
     <section className="hero container">
       <div className="hero-copy">
@@ -208,11 +212,10 @@ function Hero() {
           <span className="live-dot"/> CREATIVE TECHNOLOGY STUDIO
         </div>
         <motion.h1 initial={{ opacity:0,y:24 }} animate={{ opacity:1,y:0 }}>
-          Ideas deserve<br/>
-          <span className="gradient-text">a bigger digital life.</span>
+          {home.title || "Ideas deserve a bigger digital life."}
         </motion.h1>
         <p className="hero-lede">
-          We design digital experiences, build online communities and create technology that helps ideas move forward.
+          {home.description || "We design digital experiences, build online communities and create technology that helps ideas move forward."}
         </p>
         <div className="hero-actions">
           <Link className="primary-btn" to="/services">
@@ -377,6 +380,8 @@ function PageIntro({ eyebrow, title, description }) {
 }
 
 function About() {
+  const siteContent = useContext(SiteContentContext);
+  const aboutContent = siteContent.about || {};
   return (
     <PageMotion>
       <PageIntro
@@ -391,7 +396,7 @@ function About() {
         <div className="split-copy">
           <span className="eyebrow">OUR STORY</span>
           <h2>Small beginnings.<br/><span className="gradient-text">Ambitious thinking.</span></h2>
-          <p>Zelvon Studios is a creative digital studio focused on helping people and organisations build a stronger online presence.</p>
+          <p>{aboutContent.story || "Zelvon Studios is a creative digital studio focused on helping people and organisations build a stronger online presence."}</p>
           <p>We work across web design, online communities, social media, Roblox development and AI-powered solutions.</p>
           <p>Our approach is simple: understand the idea, build with care and keep improving.</p>
         </div>
@@ -422,7 +427,7 @@ function About() {
         <div className="founder-avatar">T</div>
         <div>
           <span className="eyebrow">FOUNDER</span>
-          <h2>Tanish</h2>
+          <h2>{aboutContent.founder || "Tanish"}</h2>
           <p>Founder of Zelvon Studios. Building a space where creativity, technology and community can grow together.</p>
         </div>
       </section>
@@ -919,6 +924,8 @@ function ZelvonAI() {
 
 export default function App() {
   const [customizeOpen,setCustomizeOpen] = useState(false);
+  const [siteContent,setSiteContent] = useState({});
+  useEffect(() => onSnapshot(doc(db,"publicContent","site"),snap => setSiteContent(snap.exists() ? snap.data() : {})),[]);
   const [accent,setAccent] = useState("#4778ed");
   const [radius,setRadius] = useState(1);
 
@@ -929,6 +936,7 @@ export default function App() {
 
   return (
     <HashRouter>
+      <SiteContentContext.Provider value={siteContent}>
       <div className="app-shell">
         <Header onCustomize={() => setCustomizeOpen(true)}/>
 
@@ -983,6 +991,7 @@ export default function App() {
           )}
         </AnimatePresence>
       </div>
+      </SiteContentContext.Provider>
     </HashRouter>
   );
 }
