@@ -536,7 +536,7 @@ function Presentations() {
         description="Explore selected presentations, project showcases and creative work from Zelvon Studios."
       />
       <section className="container presentation-section">
-        {items.length ? <div className="managed-card-grid">{items.map((p,i) => <article className="managed-card" key={p.id || i}>{p.image && <img src={p.image} alt=""/>}<div><h2>{p.title}</h2><p>{p.description}</p>{p.url && <a className="text-btn" href={p.url} target="_blank" rel="noreferrer">Open presentation <ArrowUpRight size={15}/></a>}</div></article>)}</div> : <div className="presentation-empty"><div className="presentation-icon"><Presentation size={30}/></div><h2>Our showcase is being prepared.</h2><p>Presentations and project showcases will be added here as they become available.</p></div>}
+        {items.length ? <div className="managed-card-grid">{items.map((p,i) => <article className="managed-card" key={p.id || i}>{p.image && <ManagedImage src={p.image} alt=""/>}<div><h2>{p.title}</h2><p>{p.description}</p>{p.url && <a className="text-btn" href={p.url} target="_blank" rel="noreferrer">Open presentation <ArrowUpRight size={15}/></a>}</div></article>)}</div> : <div className="presentation-empty"><div className="presentation-icon"><Presentation size={30}/></div><h2>Our showcase is being prepared.</h2><p>Presentations and project showcases will be added here as they become available.</p></div>}
       </section>
     </PageMotion>
   );
