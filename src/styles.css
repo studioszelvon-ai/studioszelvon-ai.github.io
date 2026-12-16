@@ -182,3 +182,12 @@
 .review-card{padding:20px}.review-card>div{padding:0}.review-card>p{font-size:14px}.review-card>b,.review-card>small{display:block}.review-card>small{color:#8a95a8;font-size:10px;margin-top:4px}
 @media(max-width:850px){.founder-admin{grid-template-columns:1fr}.founder-sidebar{position:static;display:flex;overflow-x:auto;gap:4px}.founder-sidebar-title{display:none}.founder-sidebar button{white-space:nowrap;flex-shrink:0}.founder-workspace-head{align-items:flex-start;flex-direction:column}}
 @media(max-width:560px){.founder-sidebar{padding:8px}.founder-sidebar button{padding:9px;font-size:10px}.founder-sidebar button svg{display:none}.founder-workspace-head .primary-btn{width:100%;justify-content:center}.cms-metric{grid-template-columns:1fr 1fr}.team-managed-grid,.managed-card-grid{grid-template-columns:1fr}.cms-record{align-items:flex-start}.cms-record .portal-actions{margin-top:0}}
+
+
+.cms-upload{display:grid;gap:5px;padding:10px;background:#f5f8ff;border:1px dashed #cbd6e9;border-radius:10px}
+.cms-upload input{border:0;background:transparent;padding:5px;font-size:11px}
+.cms-upload small{font-size:10px;color:#8793a7}
+.cms-created-credentials{margin:14px 0;padding:15px;border:1px solid #b8d0ff;background:#f1f6ff;border-radius:12px;color:#34415d}
+.cms-created-credentials b{font-size:12px}
+.cms-created-credentials p{margin:8px 0;font-size:12px}
+.cms-created-credentials small{font-size:10px;color:#75839a}
