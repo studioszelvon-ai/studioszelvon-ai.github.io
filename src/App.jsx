@@ -185,7 +185,6 @@ function Footer() {
             <MessageCircle size={15}/> Discord
           </a>
           <Link to="/contact"><Mail size={15}/> Contact studio</Link>
-          <Link to="/ai"><Sparkles size={15}/> Zelvon AI</Link>
         </div>
 
         <div className="footer-portals">
@@ -924,7 +923,6 @@ export default function App() {
               <Route path="/reviews" element={<Reviews/>}/>
               <Route path="/faq" element={<FAQ/>}/>
               <Route path="/contact" element={<Contact/>}/>
-              <Route path="/ai" element={<ZelvonAI/>}/>
               <Route path="/founder" element={<Login isFounder={true}/>}/>
               <Route path="/studio" element={<Login isFounder={false}/>}/>
               <Route path="/founder/dashboard" element={<PortalDashboard isFounder={true}/>}/>
