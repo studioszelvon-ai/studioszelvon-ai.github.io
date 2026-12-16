@@ -1,3 +1,4 @@
+# Deploy only the built Vite output; do not publish repository source.
 name: Build and deploy Zelvon Studios
 
 on:
