@@ -46,7 +46,9 @@ service cloud.firestore {
     }
 
     match /staffUsernames/{username} {
-      allow read: if true;
+      // Username login needs a single-document lookup; do not allow public collection listing.
+      allow get: if true;
+      allow list: if false;
       allow create, update, delete: if isFounder();
     }
 
