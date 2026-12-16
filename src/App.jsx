@@ -30,6 +30,19 @@ const SiteContentContext = createContext({});
 const iconMap = { MessagesSquare, Share2, PanelsTopLeft, Gamepad2, Bot, Sparkles, ShieldCheck, Lightbulb };
 const ease = [0.22, 1, 0.36, 1];
 
+function ManagedImage({src,...props}) {
+  const [resolved,setResolved]=useState(src||"");
+  useEffect(()=>{
+    let live=true;
+    if(!src || !src.startsWith("firestore://")){setResolved(src||"");return ()=>{live=false};}
+    setResolved("");
+    const assetId=src.slice("firestore://".length);
+    getDoc(doc(db,"siteAssets",assetId)).then(snap=>{if(live)setResolved(snap.exists()?snap.data().dataUrl||"":"")}).catch(()=>{if(live)setResolved("")});
+    return ()=>{live=false};
+  },[src]);
+  return <img src={resolved||undefined} {...props}/>;
+}
+
 function PageMotion({ children }) {
   return (
     <motion.main
@@ -233,10 +246,7 @@ function Hero() {
 
       <div className="hero-visual">
         <div className="hero-image-wrap">
-          <img
-            src="https://images.unsplash.com/photo-1521737711867-e3b97375f902?auto=format&fit=crop&w=1500&q=90"
-            alt="Creative team collaborating"
-          />
+          <ManagedImage src={home.heroImage || "https://images.unsplash.com/photo-1521737711867-e3b97375f902?auto=format&fit=crop&w=1500&q=90"} alt="Creative team collaborating"/>
         </div>
         <motion.div className="float-card float-card-top" animate={{ y:[0,-9,0] }} transition={{ duration:5,repeat:Infinity }}>
           <Sparkles size={18}/>
@@ -321,7 +331,7 @@ function ServicesPreview() {
           return (
             <motion.article className="service-card" key={s.title} whileHover={{ y:-7 }}>
               <div className="service-image">
-                <img src={s.image} alt="" loading="lazy"/>
+                <ManagedImage src={s.image} alt="" loading="lazy"/>
                 <span className="service-icon"><Icon size={19}/></span>
               </div>
               <div className="service-body">
@@ -396,7 +406,7 @@ function About() {
       />
       <section className="container split-section">
         <div className="split-image">
-          <img src={aboutContent.image || "https://images.unsplash.com/photo-1524758631624-e2822e304c36?auto=format&fit=crop&w=1200&q=85"} alt="Modern creative workspace"/>
+          <ManagedImage src={aboutContent.image || "https://images.unsplash.com/photo-1524758631624-e2822e304c36?auto=format&fit=crop&w=1200&q=85"} alt="Modern creative workspace"/>
         </div>
         <div className="split-copy">
           <span className="eyebrow">OUR STORY</span>
@@ -456,7 +466,7 @@ function Services() {
           return (
             <motion.article className="service-row" key={s.title} initial={{ opacity:0,y:20 }} whileInView={{ opacity:1,y:0 }} viewport={{ once:true }}>
               <div className="service-row-image">
-                <img src={s.image} alt={s.title} loading="lazy"/>
+                <ManagedImage src={s.image} alt={s.title} loading="lazy"/>
               </div>
               <div className="service-row-content">
                 <span className="eyebrow">0{i+1} / {s.tag}</span>
@@ -488,7 +498,7 @@ function Team() {
       <section className="container team-section">
         <div className="team-managed-grid">
           {members.map((m,i) => <article className="team-feature" key={m.id || m.name || i}>
-            {m.image && <div className="team-photo"><img src={m.image} alt={m.name}/></div>}
+            {m.image && <div className="team-photo"><ManagedImage src={m.image} alt={m.name}/></div>}
             <div className="team-info"><span className="eyebrow">{m.role || "TEAM"}</span><h2>{m.name}</h2><p>{m.bio}</p></div>
           </article>)}
         </div>
@@ -509,7 +519,7 @@ function News() {
         description="Studio announcements, project updates and news from our journey."
       />
       <section className="container news-section">
-        {posts.length ? <div className="managed-card-grid">{posts.map((p,i) => <article className="managed-card" key={p.id || i}>{p.image && <img src={p.image} alt=""/>}<div><span className="eyebrow">{p.date || "STUDIO UPDATE"}</span><h2>{p.title}</h2><p>{p.summary}</p></div></article>)}</div> : <div className="news-empty"><div className="news-empty-icon"><Newspaper size={28}/></div><span className="eyebrow">STUDIO JOURNAL</span><h2>Something new is on its way.</h2><p>Official announcements and updates will appear here when published by the studio.</p><Link to="/contact" className="text-btn">Get in touch <ArrowRight size={16}/></Link></div>}
+        {posts.length ? <div className="managed-card-grid">{posts.map((p,i) => <article className="managed-card" key={p.id || i}>{p.image && <ManagedImage src={p.image} alt=""/>}<div><span className="eyebrow">{p.date || "STUDIO UPDATE"}</span><h2>{p.title}</h2><p>{p.summary}</p></div></article>)}</div> : <div className="news-empty"><div className="news-empty-icon"><Newspaper size={28}/></div><span className="eyebrow">STUDIO JOURNAL</span><h2>Something new is on its way.</h2><p>Official announcements and updates will appear here when published by the studio.</p><Link to="/contact" className="text-btn">Get in touch <ArrowRight size={16}/></Link></div>}
       </section>
     </PageMotion>
   );
