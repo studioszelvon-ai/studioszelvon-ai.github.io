@@ -550,14 +550,12 @@ function Reviews() {
 }
 
 function FAQ() {
-  const questions = [
-    ["What is Zelvon Studios?","Zelvon Studios is a creative digital studio working across websites, online communities, social media, Roblox development and AI solutions."],
-    ["What services do you offer?","Our services include website designing, Discord server development, social media management, Roblox game development and AI solutions."],
-    ["How can I work with Zelvon Studios?","Visit our Contact page and send us a message describing your idea or project."],
-    ["Can I join the team?","You can contact us to express your interest. Team opportunities will be shared when available."],
-    ["Where can I find your updates?","Follow our official Instagram and join our Discord community for updates."],
-    ["How can I contact the founder?","Use the official Contact page so your message can reach the studio."]
-  ];
+  const siteContent = useContext(SiteContentContext);
+  const questions = (siteContent.faq?.length ? siteContent.faq : [
+    {question:"What is Zelvon Studios?",answer:"Zelvon Studios is a creative digital studio working across websites, online communities, social media and Roblox development."},
+    {question:"What services do you offer?",answer:"Our services include Discord server development, social media management, website design and Roblox game development."},
+    {question:"How can I work with Zelvon Studios?",answer:"Visit our Contact page and send us a message describing your idea or project."}
+  ]).filter(q => q.published !== false).map(q => [q.question,q.answer]);
 
   const [open,setOpen] = useState(0);
 
