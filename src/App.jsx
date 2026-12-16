@@ -19,7 +19,9 @@ import {
   signInWithEmailAndPassword,
   signOut
 } from "firebase/auth";
-import { auth } from "./firebase";
+import { auth, db } from "./firebase";
+import { doc, getDoc } from "firebase/firestore";
+import { FounderTools, StudioTools } from "./Portal";
 import { services, navItems, impactItems, galleryImages } from "./data";
 
 const FOUNDER_UID = "Ud7nDLSttxScaejS4bNeLB1v1ea2";
@@ -694,10 +696,10 @@ function Login({ isFounder }) {
       if (!isFounder && user.uid === FOUNDER_UID) {
         navigate("/founder/dashboard");
       } else if (!isFounder) {
-        const token = await user.getIdTokenResult(true);
-        if (token.claims.role !== "staff") {
+        const staffSnap = await getDoc(doc(db,"staffProfiles",user.uid));
+        if (!staffSnap.exists() || staffSnap.data().active !== true) {
           await signOut(auth);
-          throw new Error("This account does not have staff access.");
+          throw new Error("This account does not have an active staff profile.");
         }
         navigate("/studio/dashboard");
       } else {
@@ -759,8 +761,8 @@ function PortalDashboard({ isFounder }) {
           setUser(currentUser);
           setAuthorised(true);
         } else if (!isFounder && currentUser.uid !== FOUNDER_UID) {
-          const token = await currentUser.getIdTokenResult(true);
-          if (token.claims.role === "staff") {
+          const staffSnap = await getDoc(doc(db,"staffProfiles",currentUser.uid));
+          if (staffSnap.exists() && staffSnap.data().active === true) {
             setUser(currentUser);
             setAuthorised(true);
           } else {
@@ -791,19 +793,6 @@ function PortalDashboard({ isFounder }) {
   if (!authorised || !user) return null;
 
   const title = isFounder ? "Founder Dashboard" : "Studio Workspace";
-
-  const tiles = isFounder ? [
-    [LayoutDashboard,"Website overview","Manage your website content."],
-    [Users,"Team management","Manage team profiles and access."],
-    [Image,"Media library","Organise website images and media."],
-    [BarChart3,"Analytics","View verified website metrics."],
-    [Settings,"Site settings","Manage website settings."]
-  ] : [
-    [FolderKanban,"My workspace","View assigned work."],
-    [CheckCircle2,"Tasks","Track project progress."],
-    [MessageCircle,"Team updates","Stay connected with the team."]
-  ];
-
   return (
     <PageMotion>
       <section className="container portal-page">
@@ -817,34 +806,12 @@ function PortalDashboard({ isFounder }) {
             <LogOut size={16}/> Sign out
           </button>
         </div>
-
-        <div className="portal-welcome">
-          <div className="portal-welcome-icon"><Sparkles size={25}/></div>
-          <div>
-            <h2>{isFounder ? "Your studio. Your control." : "Your workspace."}</h2>
-            <p>
-              {isFounder
-                ? "Your founder account is connected. Content editing and management tools are planned for the next development stage."
-                : "Your Studio Portal access is active. Workspace tools will appear here when configured."}
-            </p>
-          </div>
-        </div>
-
-        <div className="portal-grid">
-          {tiles.map(([Icon,label,desc]) => (
-            <article className="portal-tile" key={label}>
-              <Icon size={22}/>
-              <h3>{label}</h3>
-              <p>{desc}</p>
-              <span className="coming-soon">Coming soon</span>
-            </article>
-          ))}
-        </div>
+        {isFounder ? <FounderTools user={user}/> : <StudioTools user={user}/>}
       </section>
     </PageMotion>
   );
-     }
-      
+}
+
 function ZelvonAI() {
   const [question,setQuestion] = useState("");
   const [messages,setMessages] = useState([
