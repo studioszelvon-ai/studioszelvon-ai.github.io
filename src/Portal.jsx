@@ -106,6 +106,16 @@ export function FounderTools({ user }) {
     if(value===null) return;
     await setDoc(doc(db,"publicMetrics",metric.id),{...metric,value,verified:true,updatedAt:serverTimestamp(),updatedBy:user.uid});
   }
+  async function seedMetrics() {
+    const defaults = [
+      ["communityReach","Community reach","Verified audience reach"],
+      ["clientHappiness","Client happiness","Measured satisfaction"],
+      ["projectsCompleted","Projects completed","Confirmed deliveries"],
+      ["communitiesBuilt","Communities built","Confirmed community launches"],
+      ["engagementGrowth","Engagement growth","Measured change"]
+    ];
+    await Promise.all(defaults.map(([id,label,note])=>setDoc(doc(db,"publicMetrics",id),{label,note,value:null,verified:false,createdAt:serverTimestamp()})));
+  }
   async function createTask(e) {
     e.preventDefault();
     if(!taskTitle.trim()) return;
@@ -139,6 +149,7 @@ export function FounderTools({ user }) {
     </Panel>
 
     <Panel title="Verified analytics" description="Only mark figures verified when you have evidence for the value.">
+      <div className="portal-actions"><button type="button" onClick={seedMetrics}><Plus size={14}/> Add standard metric fields</button></div>
       <div className="portal-metric-list">{metrics.map(m=><article key={m.id}><div><b>{m.label||m.id}</b><small>{m.verified?"Verified":"Not verified"} · Current value: {m.value??"—"}</small></div><button type="button" onClick={()=>saveMetric(m)}>Update value</button></article>)}</div>
       <p className="portal-hint">Analytics records are stored here; charts and public KPI cards still need to be wired to this collection.</p>
     </Panel>
