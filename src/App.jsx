@@ -27,7 +27,7 @@ import { services, navItems, impactItems, galleryImages } from "./data";
 
 const FOUNDER_UID = "Ud7nDLSttxScaejS4bNeLB1v1ea2";
 const SiteContentContext = createContext({});
-const iconMap = { MessagesSquare, Share2, PanelsTopLeft, Gamepad2, Bot, Sparkles };
+const iconMap = { MessagesSquare, Share2, PanelsTopLeft, Gamepad2, Bot, Sparkles, ShieldCheck, Lightbulb };
 const ease = [0.22, 1, 0.36, 1];
 
 function PageMotion({ children }) {
