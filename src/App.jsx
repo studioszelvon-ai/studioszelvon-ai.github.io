@@ -20,7 +20,7 @@ import {
   signOut
 } from "firebase/auth";
 import { auth, db } from "./firebase";
-import { collection, doc, getDoc, onSnapshot } from "firebase/firestore";
+import { addDoc, collection, doc, getDoc, onSnapshot, serverTimestamp } from "firebase/firestore";
 import { BarChart, Bar, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 import { FounderTools, StudioTools } from "./Portal";
 import { services, navItems, impactItems, galleryImages } from "./data";
@@ -604,28 +604,37 @@ function FAQ() {
   );
 }
 function Contact() {
-  const [form,setForm] = useState({
-    name:"",
-    email:"",
-    subject:"",
-    message:""
-  });
+  const [form,setForm] = useState({name:"",email:"",subject:"",message:""});
   const [sent,setSent] = useState(false);
+  const [sending,setSending] = useState(false);
+  const [error,setError] = useState("");
 
   function update(e) {
     setForm(old => ({ ...old, [e.target.name]:e.target.value }));
   }
 
-  function submit(e) {
+  async function submit(e) {
     e.preventDefault();
-
-    const subject = encodeURIComponent(form.subject || "New Zelvon Studios enquiry");
-    const body = encodeURIComponent(
-      `Name: ${form.name}\nEmail: ${form.email}\n\n${form.message}`
-    );
-
-    window.location.href = `mailto:hello@zelvonstudios.com?subject=${subject}&body=${body}`;
-    setSent(true);
+    setSending(true);
+    setError("");
+    setSent(false);
+    try {
+      await addDoc(collection(db,"projectSubmissions"), {
+        name:form.name.trim(),
+        email:form.email.trim(),
+        subject:form.subject.trim(),
+        message:form.message.trim(),
+        status:"New",
+        source:"website",
+        createdAt:serverTimestamp()
+      });
+      setSent(true);
+      setForm({name:"",email:"",subject:"",message:""});
+    } catch (err) {
+      setError("Your project could not be sent. Please try again or contact us through Discord.");
+    } finally {
+      setSending(false);
+    }
   }
 
   return (
@@ -635,13 +644,11 @@ function Contact() {
         title={<>Let's start something <span className="gradient-text">great.</span></>}
         description="Tell us about your idea, project or question. We'd love to hear from you."
       />
-
       <section className="container contact-section">
         <div className="contact-info">
           <span className="eyebrow">GET IN TOUCH</span>
           <h2>Every good project starts with a conversation.</h2>
           <p>Tell us what you want to create and we'll help you explore the next steps.</p>
-
           <a className="contact-link" href="https://discord.gg/3qVKq8HyRN" target="_blank" rel="noreferrer">
             <MessageCircle/> <span>Join our Discord</span><ArrowUpRight size={15}/>
           </a>
@@ -649,36 +656,31 @@ function Contact() {
             <Instagram/> <span>Follow on Instagram</span><ArrowUpRight size={15}/>
           </a>
         </div>
-
         <form className="contact-form" onSubmit={submit}>
           <div className="contact-field">
-          <label htmlFor="contact-name">Your name</label>
-          <input id="contact-name" name="name" value={form.name} onChange={update} required placeholder="Enter your name"/>
-
+            <label htmlFor="contact-name">Your name</label>
+            <input id="contact-name" name="name" value={form.name} onChange={update} required placeholder="Enter your name"/>
           </div>
           <div className="contact-field">
-          <label htmlFor="contact-email">Email address</label>
-          <input id="contact-email" name="email" type="email" value={form.email} onChange={update} required placeholder="you@example.com"/>
-
+            <label htmlFor="contact-email">Email address</label>
+            <input id="contact-email" name="email" type="email" value={form.email} onChange={update} required placeholder="you@example.com"/>
           </div>
           <div className="contact-field">
-          <label htmlFor="contact-subject">Subject</label>
-          <input id="contact-subject" name="subject" value={form.subject} onChange={update} required placeholder="What is this about?"/>
-
+            <label htmlFor="contact-subject">Project / service</label>
+            <input id="contact-subject" name="subject" value={form.subject} onChange={update} required placeholder="What would you like us to build?"/>
           </div>
           <div className="contact-field contact-field-full">
-          <label htmlFor="contact-message">Your message</label>
-          <textarea id="contact-message" name="message" value={form.message} onChange={update} required rows="5" placeholder="Tell us about your idea..."/>
-
+            <label htmlFor="contact-message">Project details</label>
+            <textarea id="contact-message" name="message" value={form.message} onChange={update} required rows="5" placeholder="Tell us about your idea, requirements and budget if known..."/>
           </div>
           <div className="contact-submit">
-          <button className="primary-btn" type="submit">
-            Prepare email <Send size={16}/>
-          </button>
-          <small>Your email app opens with the message ready. Nothing is submitted to a server.</small>
+            <button className="primary-btn" type="submit" disabled={sending}>
+              {sending ? "Sending…" : "Send project enquiry"} <Send size={16}/>
+            </button>
+            <small>Your enquiry goes to the private Founder Portal. Your email address is included so the studio can reply.</small>
           </div>
-
-          {sent && <p className="muted">Your email app should open with your message prepared. If it doesn't, contact us through Discord or Instagram.</p>}
+          {sent && <p className="muted">Your project enquiry has been sent. The studio will review it and contact you by email.</p>}
+          {error && <p className="form-error">{error}</p>}
         </form>
       </section>
     </PageMotion>
