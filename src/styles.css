@@ -116,3 +116,11 @@
  .contact-submit{align-items:stretch;flex-direction:column}
  .contact-submit .primary-btn{justify-content:center}
 }
+
+
+.founder-login .login-card{border-top:4px solid #6688ed}
+.founder-login .login-icon{background:#eaf0ff}
+.studio-login .login-card{border-top:4px solid #29a68a}
+.studio-login .login-icon{background:#e9f8f4;color:#218b75}
+.founder-login:before,.studio-login:before{content:"";position:absolute;inset:auto;pointer-events:none}
+.founder-login .login-card>small,.studio-login .login-card>small{margin-bottom:2px}
