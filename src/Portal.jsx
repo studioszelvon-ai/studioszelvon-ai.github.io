@@ -27,7 +27,7 @@ const defaults={
  {title:"Website Designing & Development",tag:"Web experiences",description:"Responsive websites with polished visuals, clear journeys and purposeful interactions.",image:"https://images.unsplash.com/photo-1498050108023-c5249f4df085?auto=format&fit=crop&w=1200&q=85",published:true},
  {title:"Roblox Game Development",tag:"Interactive worlds",description:"Creative Roblox experiences, gameplay systems and community-ready launches.",image:"https://images.unsplash.com/photo-1612287230202-1ff1d85d1bdf?auto=format&fit=crop&w=1200&q=85",published:true},
  {title:"AI Solutions",tag:"Practical automation",description:"Useful AI assistants and automations designed around real workflows.",image:"https://images.unsplash.com/photo-1677442136019-21780ecad995?auto=format&fit=crop&w=1200&q=85",published:true},
- {title:"Bug Testing & Quality Assurance",tag:"Quality assurance",description:"Structured testing to find issues and improve reliability before launch.",image:"https://images.unsplash.com/photo-1581092918056-0c4c3 Even?auto=format&fit=crop&w=1200&q=85",published:true}
+ {title:"Bug Testing & Quality Assurance",tag:"Quality assurance",description:"Structured testing to find issues and improve reliability before launch.",image:"https://images.unsplash.com/photo-1581092918056-0c4c3e?auto=format&fit=crop&w=1200&q=85",published:true}
  ]
 };
 function Panel({title,description,children}){return <section className="portal-panel"><div className="portal-panel-heading"><div><h2>{title}</h2><p>{description}</p></div></div>{children}</section>}
