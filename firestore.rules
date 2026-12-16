@@ -26,6 +26,11 @@ service cloud.firestore {
         && staffProfile().permissions[permission] == true;
     }
 
+    match /staffUsernames/{username} {
+      allow read: if true;
+      allow create, update, delete: if isFounder();
+    }
+
     match /siteAssets/{assetId} {
       allow read: if true;
       allow create, update, delete: if isFounder();
