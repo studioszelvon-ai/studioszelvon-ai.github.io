@@ -6,13 +6,13 @@ import { getStorage } from "firebase/storage";
 import { getAI, getGenerativeModel, GoogleAIBackend } from "firebase/ai";
 
 const firebaseConfig = {
-  apiKey: "AIzaSyBtJREJs90hhgGGBktPPD1ixf0JeJshUdI",
+  apiKey: "AIzaSyBtjREJs90hhgGGBktPPD1ixf0JeJshUdI",
   authDomain: "zelvon-studios.firebaseapp.com",
   projectId: "zelvon-studios",
   storageBucket: "zelvon-studios.firebasestorage.app",
   messagingSenderId: "121318065730",
-  appId: "1:121318065730:web:8b0139f8ad5c7834ef4fdb",
-  measurementId: "G-NSW1J7XKFX"
+  appId: "1:121318065730:web:74af187715ab41b9ef4fdb",
+  measurementId: "G-1XESH4HE7C"
 };
 
 const app = getApps().length ? getApp() : initializeApp(firebaseConfig);
