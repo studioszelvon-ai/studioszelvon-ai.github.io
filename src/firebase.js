@@ -19,6 +19,5 @@ export const auth = getAuth(app);
 export const db = getFirestore(app);
 
 
-export const staffLoginEmail = (username) => `${String(username).trim().toLowerCase()}@staff.zelvonstudios.com`;
 
 export default app;
