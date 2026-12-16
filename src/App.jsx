@@ -19,7 +19,7 @@ import {
   signInWithEmailAndPassword,
   signOut
 } from "firebase/auth";
-import { auth, db, aiModel } from "./firebase";
+import { auth, db } from "./firebase";
 import { collection, doc, getDoc, onSnapshot } from "firebase/firestore";
 import { BarChart, Bar, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 import { FounderTools, StudioTools } from "./Portal";
@@ -302,6 +302,8 @@ function Impact() {
   );
 }
 function ServicesPreview() {
+  const siteContent = useContext(SiteContentContext);
+  const visibleServices = (siteContent.services?.length ? siteContent.services : services).filter(s => s.published !== false);
   return (
     <section className="section container">
       <div className="section-heading">
@@ -314,7 +316,7 @@ function ServicesPreview() {
       </div>
 
       <div className="service-grid">
-        {services.slice(0,3).map(s => {
+        {visibleServices.slice(0,3).map(s => {
           const Icon = iconMap[s.icon] || Sparkles;
           return (
             <motion.article className="service-card" key={s.title} whileHover={{ y:-7 }}>
@@ -394,7 +396,7 @@ function About() {
       />
       <section className="container split-section">
         <div className="split-image">
-          <img src="https://images.unsplash.com/photo-1524758631624-e2822e304c36?auto=format&fit=crop&w=1200&q=85" alt="Modern creative workspace"/>
+          <img src={aboutContent.image || "https://images.unsplash.com/photo-1524758631624-e2822e304c36?auto=format&fit=crop&w=1200&q=85"} alt="Modern creative workspace"/>
         </div>
         <div className="split-copy">
           <span className="eyebrow">OUR STORY</span>
@@ -439,6 +441,8 @@ function About() {
 }
 
 function Services() {
+  const siteContent = useContext(SiteContentContext);
+  const visibleServices = (siteContent.services?.length ? siteContent.services : services).filter(s => s.published !== false);
   return (
     <PageMotion>
       <PageIntro
@@ -447,7 +451,7 @@ function Services() {
         description="Flexible creative and technology services to help your next idea take shape."
       />
       <section className="container service-list">
-        {services.map((s,i) => {
+        {visibleServices.map((s,i) => {
           const Icon = iconMap[s.icon] || Sparkles;
           return (
             <motion.article className="service-row" key={s.title} initial={{ opacity:0,y:20 }} whileInView={{ opacity:1,y:0 }} viewport={{ once:true }}>
@@ -472,6 +476,8 @@ function Services() {
 }
 
 function Team() {
+  const siteContent = useContext(SiteContentContext);
+  const members = (siteContent.team?.length ? siteContent.team : [{name:"Tanish",role:"Founder",bio:"Leading the studio's vision, creative direction and development.",published:true}]).filter(m => m.published !== false);
   return (
     <PageMotion>
       <PageIntro
@@ -480,30 +486,21 @@ function Team() {
         description="Meet the people helping shape the Zelvon Studios journey."
       />
       <section className="container team-section">
-        <div className="team-feature">
-          <div className="team-photo">
-            <img src="https://images.unsplash.com/photo-1521737711867-e3b97375f902?auto=format&fit=crop&w=1200&q=85" alt="Creative collaborators"/>
-          </div>
-          <div className="team-info">
-            <span className="eyebrow">FOUNDER</span>
-            <h2>Tanish</h2>
-            <p>Founder of Zelvon Studios</p>
-            <p>Leading the studio's vision, creative direction and development.</p>
-          </div>
+        <div className="team-managed-grid">
+          {members.map((m,i) => <article className="team-feature" key={m.id || m.name || i}>
+            {m.image && <div className="team-photo"><img src={m.image} alt={m.name}/></div>}
+            <div className="team-info"><span className="eyebrow">{m.role || "TEAM"}</span><h2>{m.name}</h2><p>{m.bio}</p></div>
+          </article>)}
         </div>
-        <div className="team-note">
-          <Users size={22}/>
-          <div>
-            <b>Our team is growing.</b>
-            <p>Additional team profiles will be published when confirmed by the Founder Portal.</p>
-          </div>
-        </div>
+        {!members.length && <div className="team-note"><Users size={22}/><div><b>Team profiles coming soon.</b><p>Confirmed team members will appear here.</p></div></div>}
       </section>
     </PageMotion>
   );
 }
 
 function News() {
+  const siteContent = useContext(SiteContentContext);
+  const posts = (siteContent.news || []).filter(p => p.published !== false);
   return (
     <PageMotion>
       <PageIntro
@@ -512,19 +509,15 @@ function News() {
         description="Studio announcements, project updates and news from our journey."
       />
       <section className="container news-section">
-        <div className="news-empty">
-          <div className="news-empty-icon"><Newspaper size={28}/></div>
-          <span className="eyebrow">STUDIO JOURNAL</span>
-          <h2>Something new is on its way.</h2>
-          <p>Official announcements and updates will appear here when published by the studio.</p>
-          <Link to="/contact" className="text-btn">Get in touch <ArrowRight size={16}/></Link>
-        </div>
+        {posts.length ? <div className="managed-card-grid">{posts.map((p,i) => <article className="managed-card" key={p.id || i}>{p.image && <img src={p.image} alt=""/>}<div><span className="eyebrow">{p.date || "STUDIO UPDATE"}</span><h2>{p.title}</h2><p>{p.summary}</p></div></article>)}</div> : <div className="news-empty"><div className="news-empty-icon"><Newspaper size={28}/></div><span className="eyebrow">STUDIO JOURNAL</span><h2>Something new is on its way.</h2><p>Official announcements and updates will appear here when published by the studio.</p><Link to="/contact" className="text-btn">Get in touch <ArrowRight size={16}/></Link></div>}
       </section>
     </PageMotion>
   );
 }
 
 function Presentations() {
+  const siteContent = useContext(SiteContentContext);
+  const items = (siteContent.presentations || []).filter(p => p.published !== false);
   return (
     <PageMotion>
       <PageIntro
@@ -533,17 +526,15 @@ function Presentations() {
         description="Explore selected presentations, project showcases and creative work from Zelvon Studios."
       />
       <section className="container presentation-section">
-        <div className="presentation-empty">
-          <div className="presentation-icon"><Presentation size={30}/></div>
-          <h2>Our showcase is being prepared.</h2>
-          <p>Presentations and project showcases will be added here as they become available.</p>
-        </div>
+        {items.length ? <div className="managed-card-grid">{items.map((p,i) => <article className="managed-card" key={p.id || i}>{p.image && <img src={p.image} alt=""/>}<div><h2>{p.title}</h2><p>{p.description}</p>{p.url && <a className="text-btn" href={p.url} target="_blank" rel="noreferrer">Open presentation <ArrowUpRight size={15}/></a>}</div></article>)}</div> : <div className="presentation-empty"><div className="presentation-icon"><Presentation size={30}/></div><h2>Our showcase is being prepared.</h2><p>Presentations and project showcases will be added here as they become available.</p></div>}
       </section>
     </PageMotion>
   );
 }
 
 function Reviews() {
+  const siteContent = useContext(SiteContentContext);
+  const reviews = (siteContent.reviews || []).filter(r => r.published === true);
   return (
     <PageMotion>
       <PageIntro
@@ -552,11 +543,7 @@ function Reviews() {
         description="Feedback helps us learn, improve and create better experiences."
       />
       <section className="container reviews-section">
-        <div className="review-empty">
-          <div className="review-stars">★★★★★</div>
-          <h2>Real feedback. Real people.</h2>
-          <p>Verified client reviews will appear here once received and approved. We never publish invented testimonials.</p>
-        </div>
+        {reviews.length ? <div className="managed-card-grid">{reviews.map((r,i) => <article className="managed-card review-card" key={r.id || i}><div className="review-stars">{"★".repeat(Math.max(1,Math.min(5,Number(r.rating) || 5)))}</div><p>“{r.quote}”</p><b>{r.name}</b><small>{r.role}</small></article>)}</div> : <div className="review-empty"><div className="review-stars">★★★★★</div><h2>Real feedback. Real people.</h2><p>Verified client reviews will appear here once received and approved. We never publish invented testimonials.</p></div>}
       </section>
     </PageMotion>
   );
@@ -839,66 +826,19 @@ function PortalDashboard({ isFounder }) {
   );
 }
 
-function ZelvonAI() {
-  const [question,setQuestion] = useState("");
-  const [loading,setLoading] = useState(false);
-  const [error,setError] = useState("");
-  const [chat,setChat] = useState(null);
-  const [messages,setMessages] = useState([
-    {role:"assistant",text:"Hello! I'm Zelvon AI. Ask me about Zelvon Studios, our services, or how to contact the studio."}
-  ]);
-
-  useEffect(() => { setChat(aiModel.startChat({history:[]})); },[]);
-
-  async function sendMessage(e) {
-    e.preventDefault();
-    const value=question.trim();
-    if(!value || loading || !chat) return;
-    setQuestion("");
-    setError("");
-    setMessages(old=>[...old,{role:"user",text:value}]);
-    setLoading(true);
-    try {
-      const result=await chat.sendMessage(
-        "You are the public website assistant for Zelvon Studios. Confirmed facts: founder Tanish; services include Discord server development, social media management, website design and development, Roblox game development, AI solutions and bug testing. Discord: https://discord.gg/3qVKq8HyRN. Instagram: https://www.instagram.com/zelvonstudios. Do not invent founding dates, prices, metrics, client names, staff names or achievements. If a detail is unknown, clearly say it is not confirmed. Never disclose private data. Visitor question: "+value
-      );
-      setMessages(old=>[...old,{role:"assistant",text:result.response.text() || "I couldn't prepare a reply. Please try again."}]);
-    } catch(err) {
-      setError("The AI service is not enabled or available yet. Please try again later.");
-    } finally { setLoading(false); }
-  }
-
-  return (
-    <PageMotion>
-      <PageIntro eyebrow="MEET YOUR DIGITAL ASSISTANT" title={<>Say hello to <span className="gradient-text">Zelvon AI.</span></>} description="Ask about Zelvon Studios, its services and ways to connect."/>
-      <section className="container ai-section">
-        <div className="ai-window">
-          <div className="ai-topbar">
-            <div className="ai-avatar"><Sparkles size={20}/></div>
-            <div><b>Zelvon AI</b><small><span className="live-dot"/> Studio assistant</small></div>
-          </div>
-          <div className="ai-messages">
-            {messages.map((m,i)=><div className={`ai-message ${m.role}`} key={i}><span>{m.role==="assistant"?"Z":"You"}</span><p>{m.text}</p></div>)}
-            {loading&&<div className="ai-message assistant"><span>Z</span><p>Thinking…</p></div>}
-          </div>
-          {error&&<p className="form-error">{error}</p>}
-          <form className="ai-input" onSubmit={sendMessage}>
-            <input value={question} onChange={e=>setQuestion(e.target.value)} placeholder="Ask something about Zelvon..." aria-label="Ask Zelvon AI" disabled={loading}/>
-            <button type="submit" aria-label="Send message" disabled={loading||!chat}><ArrowRight size={19}/></button>
-          </form>
-        </div>
-        <p className="ai-disclaimer">AI replies may be inaccurate. Business facts are limited to confirmed studio information.</p>
-      </section>
-    </PageMotion>
-  );
-}
-
 export default function App() {
   const [customizeOpen,setCustomizeOpen] = useState(false);
   const [siteContent,setSiteContent] = useState({});
   useEffect(() => onSnapshot(doc(db,"publicContent","site"),snap => setSiteContent(snap.exists() ? snap.data() : {})),[]);
   const [accent,setAccent] = useState("#4778ed");
   const [radius,setRadius] = useState(1);
+
+  useEffect(() => {
+    const savedAccent=siteContent.design?.accent;
+    if(savedAccent && /^#[0-9a-fA-F]{6}$/.test(savedAccent)) setAccent(savedAccent);
+    const savedRadius=siteContent.design?.radius;
+    if(savedRadius) setRadius(Math.max(0,Math.min(2,parseInt(savedRadius,10)/8-1)));
+  },[siteContent.design?.accent,siteContent.design?.radius]);
 
   useEffect(() => {
     document.documentElement.style.setProperty("--accent",accent);
