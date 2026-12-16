@@ -647,33 +647,43 @@ function Contact() {
           <h2>Every good project starts with a conversation.</h2>
           <p>Tell us what you want to create and we'll help you explore the next steps.</p>
 
-          <a href="https://discord.gg/3qVKq8HyRN" target="_blank" rel="noreferrer">
-            <MessageCircle/> Join our Discord
+          <a className="contact-link" href="https://discord.gg/3qVKq8HyRN" target="_blank" rel="noreferrer">
+            <MessageCircle/> <span>Join our Discord</span><ArrowUpRight size={15}/>
           </a>
-          <a href="https://www.instagram.com/zelvonstudios?evlk=MTFrMGM2OG45MXE1YQ==" target="_blank" rel="noreferrer">
-            <Instagram/> Follow on Instagram
+          <a className="contact-link" href="https://www.instagram.com/zelvonstudios?evlk=MTFrMGM2OG45MXE1YQ==" target="_blank" rel="noreferrer">
+            <Instagram/> <span>Follow on Instagram</span><ArrowUpRight size={15}/>
           </a>
         </div>
 
         <form className="contact-form" onSubmit={submit}>
-          <label>Your name</label>
-          <input name="name" value={form.name} onChange={update} required placeholder="Enter your name"/>
+          <div className="contact-field">
+          <label htmlFor="contact-name">Your name</label>
+          <input id="contact-name" name="name" value={form.name} onChange={update} required placeholder="Enter your name"/>
 
-          <label>Email address</label>
-          <input name="email" type="email" value={form.email} onChange={update} required placeholder="you@example.com"/>
+          </div>
+          <div className="contact-field">
+          <label htmlFor="contact-email">Email address</label>
+          <input id="contact-email" name="email" type="email" value={form.email} onChange={update} required placeholder="you@example.com"/>
 
-          <label>Subject</label>
-          <input name="subject" value={form.subject} onChange={update} required placeholder="What is this about?"/>
+          </div>
+          <div className="contact-field">
+          <label htmlFor="contact-subject">Subject</label>
+          <input id="contact-subject" name="subject" value={form.subject} onChange={update} required placeholder="What is this about?"/>
 
-          <label>Your message</label>
-          <textarea name="message" value={form.message} onChange={update} required rows="5" placeholder="Tell us about your idea..."/>
+          </div>
+          <div className="contact-field contact-field-full">
+          <label htmlFor="contact-message">Your message</label>
+          <textarea id="contact-message" name="message" value={form.message} onChange={update} required rows="5" placeholder="Tell us about your idea..."/>
 
+          </div>
+          <div className="contact-submit">
           <button className="primary-btn" type="submit">
             Prepare email <Send size={16}/>
           </button>
+          <small>Your email app opens with the message ready. Nothing is submitted to a server.</small>
+          </div>
 
           {sent && <p className="muted">Your email app should open with your message prepared. If it doesn't, contact us through Discord or Instagram.</p>}
-          <small>This opens your own email app. It does not send data to a server.</small>
         </form>
       </section>
     </PageMotion>
@@ -727,7 +737,9 @@ function Login({ isFounder }) {
           <div className="login-icon"><LockKeyhole size={26}/></div>
           <span className="eyebrow">ZELVON STUDIOS PRIVATE AREA</span>
           <h1>{isFounder ? "Founder Portal" : "Studio Portal"}</h1>
-          <p>{isFounder ? "Sign in to manage your studio." : "Sign in to access your workspace."}</p>
+          <p>{isFounder
+            ? "Your private control room for website content, staff access, verified analytics and studio settings."
+            : "Your team workspace for assigned tasks, role-based tools and studio updates."}</p>
 
           <form onSubmit={handleLogin}>
             <label>Email address</label>
@@ -742,7 +754,8 @@ function Login({ isFounder }) {
               {loading ? "Signing in..." : "Sign in"} <ArrowRight size={17}/>
             </button>
           </form>
-          <small>Private access only. Contact the studio founder if you need assistance.</small>
+          <div className="login-security-note"><ShieldCheck size={16}/><span>Private access · Secure Firebase sign-in</span></div>
+          <small>{isFounder ? "Founder access is restricted to the registered founder account." : "Studio access is available only to active staff accounts."}</small>
         </div>
       </section>
     </PageMotion>
