@@ -19,7 +19,7 @@ import {
   signInWithEmailAndPassword,
   signOut
 } from "firebase/auth";
-import { auth, db } from "./firebase";
+import { auth, db, aiModel } from "./firebase";
 import { collection, doc, getDoc, onSnapshot } from "firebase/firestore";
 import { BarChart, Bar, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 import { FounderTools, StudioTools } from "./Portal";
@@ -822,104 +822,53 @@ function PortalDashboard({ isFounder }) {
 
 function ZelvonAI() {
   const [question,setQuestion] = useState("");
+  const [loading,setLoading] = useState(false);
+  const [error,setError] = useState("");
+  const [chat,setChat] = useState(null);
   const [messages,setMessages] = useState([
-    {
-      role:"assistant",
-      text:"Hey! I'm Zelvon AI. Ask me about Zelvon Studios, our services, or how to contact us."
-    }
+    {role:"assistant",text:"Hello! I'm Zelvon AI. Ask me about Zelvon Studios, our services, or how to contact the studio."}
   ]);
 
-  const answers = [
-    {
-      keys:["who","what is zelvon","about"],
-      answer:"Zelvon Studios is a creative digital studio focused on websites, Discord communities, social media, Roblox development and AI solutions."
-    },
-    {
-      keys:["founder","tanish"],
-      answer:"Tanish is the founder of Zelvon Studios."
-    },
-    {
-      keys:["service","what do you do","offer"],
-      answer:"We offer website designing, Discord server development, social media management, Roblox game development and AI solutions."
-    },
-    {
-      keys:["discord","community"],
-      answer:"Join our Discord community: https://discord.gg/3qVKq8HyRN"
-    },
-    {
-      keys:["instagram","social"],
-      answer:"Follow Zelvon Studios on Instagram: https://www.instagram.com/zelvonstudios?evlk=MTFrMGM2OG45MXE1YQ=="
-    },
-    {
-      keys:["contact","email","reach"],
-      answer:"Visit our Contact page or connect with us through Instagram and Discord."
-    }
-  ];
+  useEffect(() => { setChat(aiModel.startChat({history:[]})); },[]);
 
-  function sendMessage(e) {
+  async function sendMessage(e) {
     e.preventDefault();
-    const value = question.trim();
-    if (!value) return;
-
-    const match = answers.find(item =>
-      item.keys.some(key => value.toLowerCase().includes(key))
-    );
-
-    const reply = match
-      ? match.answer
-      : "I can help with general information about Zelvon Studios. Try asking about our founder, services, community or contact details.";
-
-    setMessages(old => [
-      ...old,
-      { role:"user",text:value },
-      { role:"assistant",text:reply }
-    ]);
-
+    const value=question.trim();
+    if(!value || loading || !chat) return;
     setQuestion("");
+    setError("");
+    setMessages(old=>[...old,{role:"user",text:value}]);
+    setLoading(true);
+    try {
+      const result=await chat.sendMessage(
+        "You are the public website assistant for Zelvon Studios. Confirmed facts: founder Tanish; services include Discord server development, social media management, website design and development, Roblox game development, AI solutions and bug testing. Discord: https://discord.gg/3qVKq8HyRN. Instagram: https://www.instagram.com/zelvonstudios. Do not invent founding dates, prices, metrics, client names, staff names or achievements. If a detail is unknown, clearly say it is not confirmed. Never disclose private data. Visitor question: "+value
+      );
+      setMessages(old=>[...old,{role:"assistant",text:result.response.text() || "I couldn't prepare a reply. Please try again."}]);
+    } catch(err) {
+      setError("The AI service is not enabled or available yet. Please try again later.");
+    } finally { setLoading(false); }
   }
 
   return (
     <PageMotion>
-      <PageIntro
-        eyebrow="MEET YOUR DIGITAL ASSISTANT"
-        title={<>Say hello to <span className="gradient-text">Zelvon AI.</span></>}
-        description="Your quick guide to Zelvon Studios, its services and community."
-      />
-
+      <PageIntro eyebrow="MEET YOUR DIGITAL ASSISTANT" title={<>Say hello to <span className="gradient-text">Zelvon AI.</span></>} description="Ask about Zelvon Studios, its services and ways to connect."/>
       <section className="container ai-section">
         <div className="ai-window">
           <div className="ai-topbar">
             <div className="ai-avatar"><Sparkles size={20}/></div>
-            <div>
-              <b>Zelvon AI</b>
-              <small><span className="live-dot"/> Online · Studio assistant</small>
-            </div>
+            <div><b>Zelvon AI</b><small><span className="live-dot"/> Studio assistant</small></div>
           </div>
-
           <div className="ai-messages">
-            {messages.map((m,i) => (
-              <div className={`ai-message ${m.role}`} key={i}>
-                <span>{m.role === "assistant" ? "Z" : "You"}</span>
-                <p>{m.text}</p>
-              </div>
-            ))}
+            {messages.map((m,i)=><div className={`ai-message ${m.role}`} key={i}><span>{m.role==="assistant"?"Z":"You"}</span><p>{m.text}</p></div>)}
+            {loading&&<div className="ai-message assistant"><span>Z</span><p>Thinking…</p></div>}
           </div>
-
+          {error&&<p className="form-error">{error}</p>}
           <form className="ai-input" onSubmit={sendMessage}>
-            <input
-              value={question}
-              onChange={e=>setQuestion(e.target.value)}
-              placeholder="Ask something about Zelvon..."
-              aria-label="Ask Zelvon AI"
-            />
-            <button type="submit" aria-label="Send message">
-              <ArrowRight size={19}/>
-            </button>
+            <input value={question} onChange={e=>setQuestion(e.target.value)} placeholder="Ask something about Zelvon..." aria-label="Ask Zelvon AI" disabled={loading}/>
+            <button type="submit" aria-label="Send message" disabled={loading||!chat}><ArrowRight size={19}/></button>
           </form>
         </div>
-        <p className="ai-disclaimer">
-          This is a basic information assistant. It does not use a live AI model or access private account data.
-        </p>
+        <p className="ai-disclaimer">AI replies may be inaccurate. Business facts are limited to confirmed studio information.</p>
       </section>
     </PageMotion>
   );
