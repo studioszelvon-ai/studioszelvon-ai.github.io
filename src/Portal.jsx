@@ -53,7 +53,8 @@ export function FounderTools({user}){
   const u2=onSnapshot(collection(db,"publicMetrics"),s=>setMetrics(s.docs.map(d=>({id:d.id,...d.data()}))),e=>setStatus("Metrics error: "+e.message));
   const u3=onSnapshot(collection(db,"staffProfiles"),s=>setStaff(s.docs.map(d=>({id:d.id,...d.data()}))),e=>setStatus("Staff error: "+e.message));
   const u4=onSnapshot(query(collection(db,"workspaceTasks"),orderBy("createdAt","desc")),s=>setTasks(s.docs.map(d=>({id:d.id,...d.data()}))),e=>setStatus("Tasks error: "+e.message));
-  return()=>{u1();u2();u3();u4()};
+  const u5=onSnapshot(query(collection(db,"projectSubmissions"),orderBy("createdAt","desc")),s=>setSubmissions(s.docs.map(d=>({id:d.id,...d.data()}))),e=>setStatus("Project enquiries error: "+e.message));
+  return()=>{u1();u2();u3();u4();u5()};
  },[]);
  const update=(section,key,value)=>setSite(s=>({...s,[section]:{...(s[section]||{}),[key]:value}}));
  const updateList=(key,value)=>setSite(s=>({...s,[key]:value}));
