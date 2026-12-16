@@ -40,3 +40,79 @@
 .portal-task-row b,.portal-task-row small{display:block}
 .portal-task-row b{font-size:12px;color:#34415d}
 @media(max-width:560px){.portal-panel{padding:16px}.portal-permissions{grid-template-columns:1fr}.portal-inline-form{flex-direction:column}.portal-staff-top{align-items:flex-start;flex-direction:column}}
+
+
+/* Polished responsive contact, AI and portal screens */
+.contact-section{display:grid;grid-template-columns:.9fr 1.1fr;gap:44px;align-items:start;padding-top:12px;padding-bottom:86px}
+.contact-info h2{font:800 clamp(28px,3.4vw,42px)/1.16 Manrope;color:#26344e;letter-spacing:-.035em;margin:18px 0}
+.contact-info>p{font-size:14px;line-height:1.8;color:#77839a;max-width:430px;margin-bottom:25px}
+.contact-info .contact-link{display:flex;align-items:center;gap:12px;padding:15px 16px;margin-top:10px;border:1px solid var(--line);border-radius:13px;background:#fff;color:#34415d;font-size:13px;font-weight:700;max-width:340px}
+.contact-info .contact-link svg:first-child{color:var(--accent);width:19px;height:19px}
+.contact-info .contact-link svg:last-child{margin-left:auto;color:#9aa5b8}
+.contact-form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:15px;padding:25px;background:#fff;border:1px solid var(--line);border-radius:20px;box-shadow:0 12px 34px #354b7410}
+.contact-field{min-width:0;display:flex;flex-direction:column;gap:7px}
+.contact-field-full{grid-column:1/-1}
+.contact-field label{font-size:11px;font-weight:750;color:#52617b}
+.contact-field input,.contact-field textarea{width:100%;min-width:0;box-sizing:border-box;border:1px solid #dfe5f0;border-radius:10px;padding:12px 13px;background:#fbfcff;color:#273550;font:inherit;font-size:13px;outline:none}
+.contact-field input:focus,.contact-field textarea:focus{border-color:var(--accent);box-shadow:0 0 0 3px #4778ed16}
+.contact-field textarea{resize:vertical;min-height:125px}
+.contact-submit{grid-column:1/-1;display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.contact-submit small{font-size:10px;color:#929caf;line-height:1.6}
+.login-section{min-height:68vh;display:grid;place-items:center;padding-top:65px;padding-bottom:85px}
+.login-card{width:min(100%,460px);box-sizing:border-box;padding:34px;background:#fff;border:1px solid var(--line);border-radius:22px;box-shadow:0 18px 55px #354b7412}
+.login-card .login-icon{width:50px;height:50px;border-radius:15px;background:#edf2ff;color:var(--accent);display:grid;place-items:center;margin-bottom:20px}
+.login-card h1{font:800 34px/1.15 Manrope;color:#26344e;letter-spacing:-.035em;margin:10px 0}
+.login-card>p{font-size:13px;line-height:1.7;color:#7b879c;margin-bottom:22px}
+.login-card form label{display:block;font-size:11px;font-weight:750;color:#52617b;margin:16px 0 7px}
+.login-card form input{width:100%;box-sizing:border-box;border:1px solid #dfe5f0;border-radius:10px;padding:13px;background:#fbfcff;color:#273550;font-size:13px}
+.login-card form input:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px #4778ed16}
+.login-card form button{width:100%;justify-content:center;margin-top:20px}
+.login-security-note{display:flex;align-items:center;gap:8px;padding:11px 12px;margin-top:18px;background:#f5f8ff;border-radius:10px;color:#627697;font-size:10px}
+.login-security-note svg{color:#6285e7}
+.login-card>small{display:block;font-size:10px;line-height:1.7;color:#929caf;margin-top:12px}
+.portal-page{padding-top:48px;padding-bottom:80px;min-height:65vh}
+.portal-header{display:flex;align-items:center;justify-content:space-between;gap:18px;padding:26px 0;border-bottom:1px solid var(--line)}
+.portal-header h1{font:800 clamp(29px,4vw,42px)/1.1 Manrope;color:#26344e;margin:10px 0}
+.portal-header p{font-size:12px;color:#8290a6}
+.portal-loading{min-height:55vh;display:grid;place-items:center;color:#74829b;font-size:13px}
+.ai-section{padding-bottom:90px}
+.ai-window{max-width:790px;margin:0 auto;background:#fff;border:1px solid var(--line);border-radius:20px;overflow:hidden;box-shadow:0 15px 40px #354b7412}
+.ai-topbar{display:flex;align-items:center;gap:12px;padding:17px 20px;border-bottom:1px solid var(--line);background:#fff}
+.ai-topbar b,.ai-topbar small{display:block}
+.ai-topbar b{font-size:13px;color:#34415d}
+.ai-topbar small{font-size:10px;color:#8994a8;margin-top:3px}
+.ai-messages{display:flex;flex-direction:column;gap:14px;min-height:250px;max-height:430px;overflow:auto;padding:20px;background:#fbfcff}
+.ai-message{display:flex;align-items:flex-start;gap:10px;max-width:90%}
+.ai-message.user{align-self:flex-end;flex-direction:row-reverse}
+.ai-message>span{flex:0 0 30px;width:30px;height:30px;display:grid;place-items:center;border-radius:10px;background:#eaf0ff;color:#587be0;font-size:11px;font-weight:800}
+.ai-message.user>span{background:#eef0f5;color:#65728a}
+.ai-message p{margin:0;padding:11px 14px;border-radius:4px 13px 13px 13px;background:#fff;border:1px solid #edf0f6;color:#56647d;font-size:12px;line-height:1.75;white-space:pre-wrap;overflow-wrap:anywhere}
+.ai-message.user p{background:#eef3ff;border-color:#e3eaff;border-radius:13px 4px 13px 13px}
+.ai-input{display:flex;gap:10px;padding:15px;border-top:1px solid var(--line);background:#fff}
+.ai-input input{flex:1;min-width:0;border:1px solid #dfe5f0;border-radius:11px;padding:12px 14px;font-size:13px;color:#273550;background:#fbfcff}
+.ai-input button{width:44px;min-width:44px;border:0;border-radius:11px;background:var(--accent);color:white;display:grid;place-items:center}
+.ai-input button:disabled{opacity:.5}
+.ai-disclaimer{max-width:790px;margin:12px auto 0;font-size:10px;line-height:1.6;color:#929caf}
+.portal-tools{margin-top:22px}
+.portal-panel{border-radius:16px;box-shadow:0 7px 24px #354b7409}
+.portal-panel-heading{margin-bottom:14px}
+.portal-panel-heading h2{font-size:18px}
+.portal-staff-form .primary-btn,.portal-inline-form .primary-btn{justify-content:center}
+.portal-task-list article{flex-wrap:wrap}
+@media(max-width:700px){
+ .contact-section{grid-template-columns:1fr;gap:25px;padding-bottom:60px}
+ .contact-info h2{font-size:30px}
+ .contact-form{padding:17px;gap:12px}
+ .login-section{padding-top:35px}
+ .login-card{padding:24px}
+ .portal-header{align-items:flex-start;flex-direction:column}
+ .portal-header .secondary-btn{align-self:flex-start}
+ .ai-messages{min-height:220px;padding:14px}
+ .ai-input{padding:11px}
+}
+@media(max-width:420px){
+ .contact-form{grid-template-columns:1fr}
+ .contact-field-full,.contact-submit{grid-column:auto}
+ .contact-submit{align-items:stretch;flex-direction:column}
+ .contact-submit .primary-btn{justify-content:center}
+}
