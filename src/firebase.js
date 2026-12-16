@@ -11,8 +11,8 @@ const firebaseConfig = {
   projectId: "zelvon-studios",
   storageBucket: "zelvon-studios.firebasestorage.app",
   messagingSenderId: "121318065730",
-  appId: "1:121318065730:web:74af187715ab41b9ef4fdb",
-  measurementId: "G-1XESH4HE7C"
+  appId: "1:121318065730:web:8b0139f8ad5c7834ef4fdb",
+  measurementId: "G-NSW1J7XKFX"
 };
 
 const app = getApps().length ? getApp() : initializeApp(firebaseConfig);
