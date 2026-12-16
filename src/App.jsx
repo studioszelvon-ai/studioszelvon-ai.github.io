@@ -254,50 +254,53 @@ function Hero() {
 }
 
 function Impact() {
+  const [metrics,setMetrics] = useState([]);
+  useEffect(() => onSnapshot(collection(db,"publicMetrics"), snap =>
+    setMetrics(snap.docs.map(d => ({id:d.id,...d.data()})).filter(m => m.verified === true))
+  ),[]);
+  const chartData = metrics.filter(m => Number.isFinite(Number(m.value))).map(m => ({
+    name:m.label || m.id, value:Number(m.value)
+  }));
   return (
     <section className="section container impact-section">
       <div className="section-heading">
         <div>
           <span className="eyebrow">THE STUDIO AT A GLANCE</span>
           <h2>Our impact, <span className="gradient-text">measured honestly.</span></h2>
-          <p>Verified milestones and community outcomes will appear here.</p>
+          <p>Only metrics verified and published by the studio are shown.</p>
         </div>
         <span className="data-tag">VERIFIED DATA ONLY</span>
       </div>
-
       <div className="impact-grid">
-        {impactItems.map((item,i) => (
-          <motion.div className={`impact-card ${item.color}`} key={item.label}>
-            <div className="impact-top">
-              <span>{item.label}</span>
-              {[<Users/>,<Heart/>,<FolderKanban/>,<TrendingUp/>][i]}
-            </div>
-            <strong>{item.value}</strong>
-            <small>{item.note}</small>
-            <div className="impact-line"><span/></div>
+        {metrics.length ? metrics.slice(0,4).map((item,i) => (
+          <motion.div className={`impact-card ${["blue","violet","mint","amber"][i%4]}`} key={item.id}>
+            <div className="impact-top"><span>{item.label || item.id}</span><BarChart3/></div>
+            <strong>{item.value ?? "—"}{item.suffix || ""}</strong>
+            <small>{item.note || "Verified studio metric"}</small>
           </motion.div>
-        ))}
+        )) : <div className="impact-empty">Verified studio metrics will appear here when published.</div>}
       </div>
-
       <div className="chart-card">
         <div className="chart-copy">
-          <span className="eyebrow">GROWTH OVER TIME</span>
+          <span className="eyebrow">VERIFIED METRICS</span>
           <h3>Progress worth sharing.</h3>
-          <p>
-            Analytics will appear here when verified data is connected.
-            No invented results.
-          </p>
+          <p>Figures appear only after the Founder Portal marks them as verified.</p>
         </div>
-        <div className="empty-chart">
-          <TrendingUp size={28}/>
-          <b>Analytics are getting ready</b>
-          <small>Connect verified data in the Founder Portal.</small>
+        <div className="live-chart">
+          {chartData.length ? <ResponsiveContainer width="100%" height={220}>
+            <BarChart data={chartData} margin={{top:12,right:10,left:0,bottom:8}}>
+              <CartesianGrid strokeDasharray="3 3" vertical={false}/>
+              <XAxis dataKey="name" tick={{fontSize:10}}/>
+              <YAxis tick={{fontSize:10}}/>
+              <Tooltip/>
+              <Bar dataKey="value" fill="#6688ed" radius={[7,7,0,0]}/>
+            </BarChart>
+          </ResponsiveContainer> : <div className="empty-chart"><TrendingUp size={28}/><b>Analytics are getting ready</b><small>No verified numeric metrics published yet.</small></div>}
         </div>
       </div>
     </section>
   );
 }
-
 function ServicesPreview() {
   return (
     <section className="section container">
