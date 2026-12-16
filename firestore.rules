@@ -26,6 +26,11 @@ service cloud.firestore {
         && staffProfile().permissions[permission] == true;
     }
 
+    match /siteAssets/{assetId} {
+      allow read: if true;
+      allow create, update, delete: if isFounder();
+    }
+
     match /publicContent/{document=**} {
       allow read: if true;
       allow write: if isFounder() || staffCan('editContent');
