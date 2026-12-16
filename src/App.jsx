@@ -185,6 +185,7 @@ function Footer() {
             <MessageCircle size={15}/> Discord
           </a>
           <Link to="/contact"><Mail size={15}/> Contact studio</Link>
+          <Link to="/ai"><Sparkles size={15}/> Zelvon AI</Link>
         </div>
 
         <div className="footer-portals">
@@ -724,7 +725,13 @@ function Login({ isFounder }) {
         navigate("/founder/dashboard");
       }
     } catch (err) {
-      setError(err.message || "Unable to sign in. Please check your details.");
+      const code = err.code || "";
+      const friendly = code.includes("invalid-credential") || code.includes("wrong-password") || code.includes("user-not-found")
+        ? "Email or password is incorrect. Check your Firebase Authentication account and try again."
+        : code.includes("network")
+          ? "Connection problem. Check your internet and try again."
+          : err.message || "Unable to sign in. Please check your details.";
+      setError(friendly);
     } finally {
       setLoading(false);
     }
@@ -732,7 +739,7 @@ function Login({ isFounder }) {
 
   return (
     <PageMotion>
-      <section className="container login-section">
+      <section className={`container login-section ${isFounder ? "founder-login" : "studio-login"}`}>
         <div className="login-card">
           <div className="login-icon"><LockKeyhole size={26}/></div>
           <span className="eyebrow">ZELVON STUDIOS PRIVATE AREA</span>
