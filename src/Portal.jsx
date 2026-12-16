@@ -1,8 +1,8 @@
 import React, { useEffect, useMemo, useState } from "react";
 import { addDoc, collection, deleteDoc, doc, onSnapshot, orderBy, query, serverTimestamp, setDoc, updateDoc } from "firebase/firestore";
-import { httpsCallable } from "firebase/functions";
-import { sendPasswordResetEmail } from "firebase/auth";
-import { auth, db, functions } from "./firebase";
+import { createUserWithEmailAndPassword, deleteUser, getAuth, signOut as signOutSecondary } from "firebase/auth";
+import { initializeApp, deleteApp } from "firebase/app";
+import { auth, db, firebaseConfig, staffLoginEmail } from "./firebase";
 import { Save, Plus, Trash2, UserPlus, PauseCircle, PlayCircle, BarChart3, Palette, Globe, Users, Newspaper, Presentation, Star, HelpCircle, Image as ImageIcon, Settings, ListTodo, ShieldCheck } from "lucide-react";
 
 const seed = {
@@ -31,8 +31,8 @@ const defaults={
  ]
 };
 function Panel({title,description,children}){return <section className="portal-panel"><div className="portal-panel-heading"><div><h2>{title}</h2><p>{description}</p></div></div>{children}</section>}
-function Field({label,value,onChange,area=false,placeholder=""}){return <label className="cms-field"><span>{label}</span>{area?<textarea rows="3" value={value||""} onChange={e=>onChange(e.target.value)} placeholder={placeholder}/>:<input value={value||""} onChange={e=>onChange(e.target.value)} placeholder={placeholder}/>}</label>}
-function RecordEditor({kind,title,items,onChange,fields}) {
+function Field({label,value,onChange,area=false,placeholder="",image=false,onImageUpload}){const [uploading,setUploading]=useState(false),[uploadError,setUploadError]=useState("");async function chooseImage(e){const file=e.target.files?.[0];if(!file)return;setUploading(true);setUploadError("");try{const path=await onImageUpload(file);onChange(path)}catch(err){setUploadError(err.message||"Image upload failed")}finally{setUploading(false);e.target.value=""}}return <label className="cms-field"><span>{label}</span>{area?<textarea rows="3" value={value||""} onChange={e=>onChange(e.target.value)} placeholder={placeholder}/>:<input value={value||""} onChange={e=>onChange(e.target.value)} placeholder={placeholder}/ >}{image&&<span className="cms-upload"><input type="file" accept="image/jpeg,image/png,image/webp" onChange={chooseImage} disabled={uploading}/><small>{uploading?"Compressing and uploading…":"Choose a photo (max 600 KB after compression)"}</small>{uploadError&&<small className="form-error">{uploadError}</small>}</span>}</label>}
+function RecordEditor({kind,title,items,onChange,fields,onImageUpload}) {
  const [editing,setEditing]=useState(null);
  const blank=Object.fromEntries(fields.map(f=>[f.key,f.type==="toggle"?true:""]));
  function start(item,index){setEditing({index,data:{...item}})}
@@ -40,14 +40,14 @@ function RecordEditor({kind,title,items,onChange,fields}) {
  function remove(i){if(window.confirm("Delete this "+kind+" item?"))onChange(items.filter((_,n)=>n!==i))}
  return <Panel title={title} description={"Create, edit, publish or remove "+kind+" items. Changes go live after saving website changes."}>
   <div className="cms-records">{items.map((item,i)=><article className="cms-record" key={item.id||i}><div><b>{item.title||item.name||item.question||"Untitled"}</b><small>{item.published===false?"Draft":"Published"}</small></div><div className="portal-actions"><button type="button" onClick={()=>start(item,i)}>Edit</button><button type="button" onClick={()=>remove(i)} aria-label="Delete"><Trash2 size={15}/></button></div></article>)}</div>
-  {editing&&<div className="cms-editor"><h3>{editing.index===-1?"New":"Edit"} {kind}</h3>{fields.map(f=>f.type==="toggle"?<label className="cms-check" key={f.key}><input type="checkbox" checked={editing.data[f.key]!==false} onChange={e=>setEditing(x=>({...x,data:{...x.data,[f.key]:e.target.checked}}))}/>{f.label}</label>:<Field key={f.key} label={f.label} value={editing.data[f.key]} area={f.type==="area"} onChange={v=>setEditing(x=>({...x,data:{...x.data,[f.key]:v}}))}/>)}<div className="portal-actions"><button type="button" className="primary-btn" onClick={save}><Save size={15}/> Save item</button><button type="button" onClick={()=>setEditing(null)}>Cancel</button></div></div>}
+  {editing&&<div className="cms-editor"><h3>{editing.index===-1?"New":"Edit"} {kind}</h3>{fields.map(f=>f.type==="toggle"?<label className="cms-check" key={f.key}><input type="checkbox" checked={editing.data[f.key]!==false} onChange={e=>setEditing(x=>({...x,data:{...x.data,[f.key]:e.target.checked}}))}/>{f.label}</label>:<Field key={f.key} label={f.label} value={editing.data[f.key]} area={f.type==="area"} image={f.type==="image"} onImageUpload={onImageUpload} onChange={v=>setEditing(x=>({...x,data:{...x.data,[f.key]:v}}))}/>)}<div className="portal-actions"><button type="button" className="primary-btn" onClick={save}><Save size={15}/> Save item</button><button type="button" onClick={()=>setEditing(null)}>Cancel</button></div></div>}
   <button type="button" className="secondary-btn cms-add" onClick={()=>setEditing({index:-1,data:{...blank}})}><Plus size={15}/> Add {kind}</button>
  </Panel>
 }
 export function FounderTools({user}){
  const [tab,setTab]=useState("home"),[site,setSite]=useState(seed),[status,setStatus]=useState(""),[saving,setSaving]=useState(false);
  const [metrics,setMetrics]=useState([]),[staff,setStaff]=useState([]),[tasks,setTasks]=useState([]),[taskTitle,setTaskTitle]=useState(""),[taskAssignee,setTaskAssignee]=useState("");
- const [staffEmail,setStaffEmail]=useState(""),[staffName,setStaffName]=useState(""),[staffRole,setStaffRole]=useState("Member"),[staffPermissions,setStaffPermissions]=useState(["viewAnalytics"]),[staffStatus,setStaffStatus]=useState(""),[creating,setCreating]=useState(false);
+ const [staffUsername,setStaffUsername]=useState(""),[staffPassword,setStaffPassword]=useState(""),[staffRole,setStaffRole]=useState("Member"),[staffPermissions,setStaffPermissions]=useState(["viewAnalytics"]),[staffStatus,setStaffStatus]=useState(""),[creating,setCreating]=useState(false),[createdCredentials,setCreatedCredentials]=useState(null);
  useEffect(()=>{
   const u1=onSnapshot(doc(db,"publicContent","site"),s=>{if(s.exists())setSite(v=>({...seed,...s.data(),home:{...seed.home,...s.data().home},about:{...seed.about,...s.data().about},design:{...seed.design,...s.data().design}}));},e=>setStatus("Content read error: "+e.message));
   const u2=onSnapshot(collection(db,"publicMetrics"),s=>setMetrics(s.docs.map(d=>({id:d.id,...d.data()}))),e=>setStatus("Metrics error: "+e.message));
