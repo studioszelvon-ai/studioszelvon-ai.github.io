@@ -19,7 +19,7 @@ import {
   signInWithEmailAndPassword,
   signOut
 } from "firebase/auth";
-import { auth, db } from "./firebase";
+import { auth, db, staffLoginEmail } from "./firebase";
 import { collection, doc, getDoc, onSnapshot } from "firebase/firestore";
 import { BarChart, Bar, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 import { FounderTools, StudioTools } from "./Portal";
@@ -688,7 +688,8 @@ function Login({ isFounder }) {
     setLoading(true);
 
     try {
-      const result = await signInWithEmailAndPassword(auth,email,password);
+      const loginId = !isFounder && !email.includes("@") ? staffLoginEmail(email.trim().toLowerCase()) : email.trim();
+      const result = await signInWithEmailAndPassword(auth,loginId,password);
       const user = result.user;
 
       if (isFounder && user.uid !== FOUNDER_UID) {
@@ -711,7 +712,7 @@ function Login({ isFounder }) {
     } catch (err) {
       const code = err.code || "";
       const friendly = code.includes("invalid-credential") || code.includes("wrong-password") || code.includes("user-not-found")
-        ? "Email or password is incorrect. Check your Firebase Authentication account and try again."
+        ? "Username or password is incorrect. Check your details and try again."
         : code.includes("network")
           ? "Connection problem. Check your internet and try again."
           : err.message || "Unable to sign in. Please check your details.";
@@ -733,8 +734,8 @@ function Login({ isFounder }) {
             : "Your team workspace for assigned tasks, role-based tools and studio updates."}</p>
 
           <form onSubmit={handleLogin}>
-            <label>Email address</label>
-            <input type="email" value={email} onChange={e=>setEmail(e.target.value)} required/>
+            <label>{isFounder ? "Founder email address" : "Staff username"}</label>
+            <input type={isFounder ? "email" : "text"} autoCapitalize="none" value={email} onChange={e=>setEmail(e.target.value)} placeholder={isFounder ? "Founder email" : "Enter your username"} required/>
 
             <label>Password</label>
             <input type="password" value={password} onChange={e=>setPassword(e.target.value)} required/>
@@ -812,7 +813,7 @@ function PortalDashboard({ isFounder }) {
           <div>
             <span className="eyebrow">ZELVON STUDIOS · PRIVATE AREA</span>
             <h1>{title}</h1>
-            <p>Welcome back, {user.email}.</p>
+            <p>Welcome back, {user.email?.split("@")[0]}.</p>
           </div>
           <button className="secondary-btn" onClick={handleLogout}>
             <LogOut size={16}/> Sign out
