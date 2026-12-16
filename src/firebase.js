@@ -3,6 +3,7 @@ import { initializeApp, getApps, getApp } from "firebase/app";
 import { getAuth } from "firebase/auth";
 import { getFirestore } from "firebase/firestore";
 import { getStorage } from "firebase/storage";
+import { getAI, getGenerativeModel, GoogleAIBackend } from "firebase/ai";
 
 const firebaseConfig = {
   apiKey: "AIzaSyBtJREJs90hhgGGBktPPD1ixf0JeJshUdI",
@@ -19,5 +20,11 @@ const app = getApps().length ? getApp() : initializeApp(firebaseConfig);
 export const auth = getAuth(app);
 export const db = getFirestore(app);
 export const storage = getStorage(app);
+
+const ai = getAI(app, { backend: new GoogleAIBackend() });
+export const aiModel = getGenerativeModel(ai, {
+  model: "gemini-4-hydrogen",
+  systemInstruction: "You are Zelvon AI, the public assistant for Zelvon Studios. Answer clearly and accurately about the studio, its services, founder Tanish, and contact channels. Use only the supplied studio facts for claims about the business. If a detail is not supplied, say you do not have confirmed information. Never invent prices, project counts, staff names, achievements, or dates. Do not reveal private data."
+});
 
 export default app;
