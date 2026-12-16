@@ -828,7 +828,7 @@ function PortalDashboard({ isFounder }) {
           <div>
             <span className="eyebrow">ZELVON STUDIOS · PRIVATE AREA</span>
             <h1>{title}</h1>
-            <p>Welcome back, {user.email?.split("@")[0]}.</p>
+            <p>{isFounder ? "Manage your studio and website." : "Welcome to your studio workspace."}</p>
           </div>
           <button className="secondary-btn" onClick={handleLogout}>
             <LogOut size={16}/> Sign out
