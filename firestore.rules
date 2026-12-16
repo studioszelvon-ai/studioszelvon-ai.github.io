@@ -59,7 +59,17 @@ service cloud.firestore {
 
     match /publicContent/{document=**} {
       allow read: if true;
-      allow write: if isFounder() || staffCan('editContent');
+      allow create: if isFounder();
+      allow update: if isFounder()
+        || (staffCan('editContent')
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['home','about','services','faq','updatedAt']))
+        || (staffCan('manageTeam')
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['team','updatedAt']))
+        || (staffCan('manageNews')
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['news','presentations','updatedAt']))
+        || (staffCan('moderateReviews')
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['reviews','updatedAt']));
+      allow delete: if isFounder();
     }
 
     match /publicMetrics/{document=**} {
