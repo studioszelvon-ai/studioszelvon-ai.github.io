@@ -12,7 +12,7 @@ import {
   LayoutDashboard, LogOut, LockKeyhole, CheckCircle2,
   MessagesSquare, Share2, PanelsTopLeft, Gamepad2,
   Newspaper, Presentation, Lightbulb, Rocket, Image,
-  BarChart3, Settings, Minus, Plus
+  BarChart3, Settings, Minus, Plus, Send
 } from "lucide-react";
 import {
   onAuthStateChanged,
