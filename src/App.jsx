@@ -19,7 +19,7 @@ import {
   signInWithEmailAndPassword,
   signOut
 } from "firebase/auth";
-import { auth, db, staffLoginEmail } from "./firebase";
+import { auth, db } from "./firebase";
 import { collection, doc, getDoc, onSnapshot } from "firebase/firestore";
 import { BarChart, Bar, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 import { FounderTools, StudioTools } from "./Portal";
@@ -698,7 +698,12 @@ function Login({ isFounder }) {
     setLoading(true);
 
     try {
-      const loginId = !isFounder && !email.includes("@") ? staffLoginEmail(email.trim().toLowerCase()) : email.trim();
+      let loginId=email.trim();
+      if(!isFounder && !loginId.includes("@")){
+        const usernameSnap=await getDoc(doc(db,"staffUsernames",loginId.toLowerCase()));
+        if(!usernameSnap.exists())throw new Error("Username or password is incorrect.");
+        loginId=usernameSnap.data().loginEmail;
+      }
       const result = await signInWithEmailAndPassword(auth,loginId,password);
       const user = result.user;
 
