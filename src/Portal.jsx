@@ -110,9 +110,12 @@ export function StudioTools({user}) {
   const b=onSnapshot(query(collection(db,"workspaceTasks"),where("assignedUid","==",user.uid)),s=>setTasks(s.docs.map(d=>({id:d.id,...d.data()})).sort((x,y)=>(y.createdAt?.toMillis?.()||0)-(x.createdAt?.toMillis?.()||0))),e=>setError(e.message));
   const c=onSnapshot(doc(db,"publicContent","site"),s=>{if(s.exists())setSite(v=>({...seed,...s.data(),home:{...seed.home,...s.data().home},about:{...seed.about,...s.data().about}}))},e=>setError(e.message));
   const d=onSnapshot(collection(db,"publicMetrics"),s=>setMetrics(s.docs.map(x=>({id:x.id,...x.data()}))),e=>setError(e.message));
-  const e=onSnapshot(query(collection(db,"projectSubmissions"),orderBy("createdAt","desc")),s=>setSubmissions(s.docs.map(x=>({id:x.id,...x.data()}))),err=>setError(err.message));
-  return()=>{a();b();c();d();e()};
+  return()=>{a();b();c();d()};
  },[user.uid]);
+ useEffect(()=>{
+  if(profile?.active!==true||profile?.permissions?.manageEnquiries!==true){setSubmissions([]);return}
+  return onSnapshot(query(collection(db,"projectSubmissions"),orderBy("createdAt","desc")),s=>setSubmissions(s.docs.map(x=>({id:x.id,...x.data()}))),err=>setError(err.message));
+ },[profile?.active,profile?.permissions?.manageEnquiries]);
  const can=k=>profile?.active===true&&profile?.permissions?.[k]===true;
  async function complete(t){try{await updateDoc(doc(db,"workspaceTasks",t.id),{status:t.status==="done"?"open":"done",updatedAt:serverTimestamp()})}catch(e){setError(e.message)}}
  async function saveSection(key,value){setBusy(true);setError("");setSaved("");try{await updateDoc(doc(db,"publicContent","site"),{[key]:value,updatedAt:serverTimestamp()});setSaved("Saved successfully.")}catch(e){setError("Could not save "+key+": "+e.message)}finally{setBusy(false)}}
