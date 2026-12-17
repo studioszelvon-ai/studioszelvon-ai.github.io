@@ -97,7 +97,7 @@ function Header({ onCustomize }) {
   );
 }
 
-function CustomizePanel({ open, onClose, accent, setAccent, radius, setRadius }) {
+function CustomizePanel({ open, onClose, accent, setAccent, radius, setRadius, backgroundImage, setBackgroundImage }) {
   if (!open) return null;
 
   return (
@@ -125,6 +125,25 @@ function CustomizePanel({ open, onClose, accent, setAccent, radius, setRadius })
             <span className="theme-dot light-dot"/> Studio Light
             <CheckCircle2 size={16}/>
           </div>
+        </div>
+
+        <div className="panel-section">
+          <h4>Your personal background</h4>
+          <p className="muted">Choose an image visible only in this browser. It will not change the website for anyone else.</p>
+          <label className="background-upload">
+            <Image size={17}/> Upload your picture
+            <input type="file" accept="image/jpeg,image/png,image/webp" onChange={e => {
+              const file=e.target.files && e.target.files[0]; e.target.value="";
+              if(!file) return;
+              if(file.size>1500000) { window.alert("Please choose an image smaller than 1.5 MB."); return; }
+              const reader=new FileReader();
+              reader.onload=() => { try { const value=String(reader.result); localStorage.setItem("zelvon-personal-background",value); setBackgroundImage(value); } catch { window.alert("Unable to save this image on this device. Try a smaller image."); } };
+              reader.onerror=() => window.alert("Unable to read this image.");
+              reader.readAsDataURL(file);
+            }}/>
+          </label>
+          {backgroundImage && <button className="background-reset" onClick={()=>{localStorage.removeItem("zelvon-personal-background");setBackgroundImage("");}}>Remove my background</button>}
+          <p className="muted">Saved only in this browser and on this device. JPG, PNG or WebP · up to 1.5 MB.</p>
         </div>
 
         <div className="panel-section">
@@ -848,7 +867,15 @@ export default function App() {
   useEffect(() => onSnapshot(doc(db,"publicContent","site"),snap => setSiteContent(snap.exists() ? snap.data() : {})),[]);
   const [accent,setAccent] = useState("#4778ed");
   const [radius,setRadius] = useState(1);
-
+  const [backgroundImage,setBackgroundImage] = useState(() => {
+    try { return localStorage.getItem("zelvon-personal-background") || ""; } catch { return ""; }
+  });
+  useEffect(() => {
+    document.body.style.backgroundImage = backgroundImage ? "linear-gradient(rgba(248,250,255,.82),rgba(248,250,255,.82)),url('" + backgroundImage + "')" : "linear-gradient(180deg,#fbfcff 0%,#f6f8ff 100%)";
+    document.body.style.backgroundSize = "cover";
+    document.body.style.backgroundPosition = "center";
+    document.body.style.backgroundAttachment = "fixed";
+  },[backgroundImage]);
   useEffect(() => {
     const savedAccent=siteContent.design?.accent;
     if(savedAccent && /^#[0-9a-fA-F]{6}$/.test(savedAccent)) setAccent(savedAccent);
@@ -913,6 +940,8 @@ export default function App() {
               setAccent={setAccent}
               radius={radius}
               setRadius={setRadius}
+              backgroundImage={backgroundImage}
+              setBackgroundImage={setBackgroundImage}
             />
           )}
         </AnimatePresence>
