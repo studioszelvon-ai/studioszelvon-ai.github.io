@@ -191,3 +191,42 @@
 .cms-created-credentials b{font-size:12px}
 .cms-created-credentials p{margin:8px 0;font-size:12px}
 .cms-created-credentials small{font-size:10px;color:#75839a}
+
+
+/* Global responsive media guard: keep every site image inside its layout */
+img, picture, video, canvas, svg{max-width:100%}
+img{height:auto}
+picture{display:block;min-width:0}
+picture img{display:block;width:100%;height:100%;object-fit:cover}
+.hero-image-wrap img,.service-image img,.service-row-image img,.page-intro img,
+.team-managed-grid .team-photo img,.managed-card>img,.band-img,
+.image-band-photos img,.cms-record img,.founder-workspace img{
+  max-width:100%;
+}
+@media(max-width:820px){
+  .hero-visual,.hero-image-wrap,.image-band-photos{min-width:0;max-width:100%}
+  .hero-image-wrap{height:clamp(220px,55vw,330px)}
+  .float-card{max-width:calc(100% - 18px)}
+  .page-intro img{height:clamp(170px,42vw,240px)}
+  .managed-card>img,.team-managed-grid .team-photo{height:clamp(145px,38vw,210px);max-height:210px}
+  .managed-card>img,.team-managed-grid .team-photo img{width:100%;object-fit:cover}
+  .image-band-photos{height:clamp(165px,42vw,220px)}
+}
+@media(max-width:560px){
+  .container{max-width:100%;min-width:0}
+  .hero-visual{padding:18px 8px}
+  .hero-image-wrap{height:clamp(190px,62vw,270px);border-radius:20px}
+  .hero-image-wrap img{width:100%;height:100%;object-fit:cover}
+  .float-card{padding:10px 12px;gap:8px}
+  .float-card b{font-size:10px}
+  .float-card small{font-size:8px}
+  .page-intro img{width:100%;height:clamp(155px,48vw,210px);object-fit:cover}
+  .service-image{height:clamp(160px,52vw,205px)}
+  .service-row-image{height:clamp(145px,46vw,175px);max-height:175px}
+  .service-row-image img{height:100%;max-height:175px;object-fit:cover}
+  .managed-card>img,.team-managed-grid .team-photo{height:180px;max-height:180px}
+  .band-img{max-width:58%;height:clamp(105px,35vw,145px);object-fit:cover}
+  .band-2{height:clamp(90px,28vw,110px)}
+  .cms-upload img,.cms-record img,.portal-panel img,.founder-workspace img,
+  .content-section img,.team-feature img{display:block;max-width:100%;max-height:240px;object-fit:cover}
+}
