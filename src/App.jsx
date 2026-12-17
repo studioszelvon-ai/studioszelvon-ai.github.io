@@ -24,6 +24,7 @@ import { addDoc, collection, doc, getDoc, onSnapshot, serverTimestamp } from "fi
 import { BarChart, Bar, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 import { FounderTools, StudioTools } from "./Portal";
 import { services, navItems, impactItems, galleryImages } from "./data";
+import Contact from "./Contact";
 
 const FOUNDER_UID = "Ud7nDLSttxScaejS4bNeLB1v1ea2";
 const SiteContentContext = createContext({});
@@ -297,8 +298,7 @@ function Impact() {
       </div>
       <div className="impact-grid">
         {metrics.length ? metrics.slice(0,4).map((item,i) => (
-          <motion.div className={`impact-card ${["blue","violet","mint","amber"][i%4]}`} key={item.id}>
-            <div className="impact-top"><span>{item.label || item.id}</span><BarChart3/></div>
+          <motion.div className={`impact-card ${["blue","violet","mint","amber"][i%4]}`} key={item.id}>            <div className="impact-top"><span>{item.label || item.id}</span><BarChart3/></div>
             <strong>{item.value ?? "—"}{item.suffix || ""}</strong>
             <small>{item.note || "Verified studio metric"}</small>
           </motion.div>
@@ -597,8 +597,7 @@ function Login({ isFounder }) {
 
     try {
       let loginId=email.trim();
-      if(!isFounder && !loginId.includes("@")){
-        const usernameSnap=await getDoc(doc(db,"staffUsernames",loginId.toLowerCase()));
+      if(!isFounder && !loginId.includes("@")){        const usernameSnap=await getDoc(doc(db,"staffUsernames",loginId.toLowerCase()));
         if(!usernameSnap.exists())throw new Error("Username or password is incorrect.");
         loginId=usernameSnap.data().loginEmail;
       }
