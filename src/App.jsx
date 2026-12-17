@@ -557,150 +557,32 @@ function Presentations() {
 }
 
 function Reviews() {
-  const siteContent = useContext(SiteContentContext);
-  const reviews = (siteContent.reviews || []).filter(r => r.published === true);
-  return (
-    <PageMotion>
-      <PageIntro
-        eyebrow="COMMUNITY FEEDBACK"
-        title={<>Words that <span className="gradient-text">matter.</span></>}
-        description="Feedback helps us learn, improve and create better experiences."
-      />
-      <section className="container reviews-section">
-        {reviews.length ? <div className="managed-card-grid">{reviews.map((r,i) => <article className="managed-card review-card" key={r.id || i}><div className="review-stars">{"★".repeat(Math.max(1,Math.min(5,Number(r.rating) || 5)))}</div><p>“{r.quote}”</p><b>{r.name}</b><small>{r.role}</small></article>)}</div> : <div className="review-empty"><div className="review-stars">★★★★★</div><h2>Real feedback. Real people.</h2><p>Verified client reviews will appear here once received and approved. We never publish invented testimonials.</p></div>}
-      </section>
-    </PageMotion>
-  );
+ const siteContent=useContext(SiteContentContext);
+ const reviews=(siteContent.reviews||[]).filter(r=>r.published===true);
+ const [review,setReview]=useState({name:"",email:"",role:"",rating:"5",quote:""}),[feedback,setFeedback]=useState({name:"",message:""}),[busy,setBusy]=useState(false),[notice,setNotice]=useState(""),[error,setError]=useState("");
+ async function sendReview(e){e.preventDefault();setBusy(true);setNotice("");setError("");try{await addDoc(collection(db,"publicReviews"),{...review,name:review.name.trim(),email:review.email.trim(),role:review.role.trim(),quote:review.quote.trim(),rating:Number(review.rating),status:"Pending",createdAt:serverTimestamp()});setReview({name:"",email:"",role:"",rating:"5",quote:""});setNotice("Thank you! Your review has been sent for approval.");}catch(err){setError("Could not submit your review. Please try again.");}finally{setBusy(false)}}
+ async function sendFeedback(e){e.preventDefault();setBusy(true);setNotice("");setError("");try{await addDoc(collection(db,"publicFeedback"),{name:feedback.name.trim(),message:feedback.message.trim(),status:"New",createdAt:serverTimestamp()});setFeedback({name:"",message:""});setNotice("Thanks for sharing your feedback with the studio.");}catch(err){setError("Could not send feedback. Please try again.");}finally{setBusy(false)}}
+ return <PageMotion><PageIntro eyebrow="COMMUNITY FEEDBACK" title={<>Words that <span className="gradient-text">matter.</span></>} description="Read approved reviews, share your experience or send us private feedback."/><section className="container reviews-section">
+ {reviews.length?<div className="managed-card-grid">{reviews.map((r,i)=><article className="managed-card review-card" key={r.id||i}><div className="review-stars">{"★".repeat(Math.max(1,Math.min(5,Number(r.rating)||5)))}</div><p>“{r.quote}”</p><b>{r.name}</b><small>{r.role}</small></article>)}</div>:<div className="review-empty"><h2>Real feedback. Real people.</h2><p>Approved client reviews appear here. Submissions are checked before publication.</p></div>}
+ <div className="review-submit-grid">
+ <form className="contact-form" onSubmit={sendReview}><span className="eyebrow">SHARE YOUR EXPERIENCE</span><h2>Submit a review</h2><p>Your review appears publicly only after approval.</p>
+ <div className="contact-field"><label>Your name</label><input required maxLength="80" value={review.name} onChange={e=>setReview(v=>({...v,name:e.target.value}))}/></div>
+ <div className="contact-field"><label>Email (not published)</label><input type="email" required maxLength="254" value={review.email} onChange={e=>setReview(v=>({...v,email:e.target.value}))}/></div>
+ <div className="contact-field"><label>Project / service</label><input maxLength="100" value={review.role} onChange={e=>setReview(v=>({...v,role:e.target.value}))}/></div>
+ <div className="contact-field"><label>Rating</label><select value={review.rating} onChange={e=>setReview(v=>({...v,rating:e.target.value}))}><option value="5">5 — Excellent</option><option value="4">4 — Good</option><option value="3">3 — Okay</option><option value="2">2 — Could improve</option><option value="1">1 — Poor</option></select></div>
+ <div className="contact-field"><label>Your review</label><textarea required rows="4" maxLength="1200" value={review.quote} onChange={e=>setReview(v=>({...v,quote:e.target.value}))}/></div><button className="primary-btn" disabled={busy}>Submit review <Send size={15}/></button></form>
+ <form className="contact-form" onSubmit={sendFeedback}><span className="eyebrow">HELP US IMPROVE</span><h2>Send private feedback</h2><p>Suggestions are sent privately to the studio.</p><div className="contact-field"><label>Your name (optional)</label><input maxLength="80" value={feedback.name} onChange={e=>setFeedback(v=>({...v,name:e.target.value}))}/></div><div className="contact-field"><label>Your feedback</label><textarea required rows="6" maxLength="2000" value={feedback.message} onChange={e=>setFeedback(v=>({...v,message:e.target.value}))}/></div><button className="primary-btn" disabled={busy}>Send feedback <Send size={15}/></button></form></div>
+ {notice&&<p className="muted">{notice}</p>}{error&&<p className="form-error">{error}</p>}</section></PageMotion>;
 }
 
 function FAQ() {
-  const siteContent = useContext(SiteContentContext);
-  const questions = (siteContent.faq?.length ? siteContent.faq : [
-    {question:"What is Zelvon Studios?",answer:"Zelvon Studios is a creative digital studio working across websites, online communities, social media and Roblox development."},
-    {question:"What services do you offer?",answer:"Our services include Discord server development, social media management, website design and Roblox game development."},
-    {question:"How can I work with Zelvon Studios?",answer:"Visit our Contact page and send us a message describing your idea or project."}
-  ]).filter(q => q.published !== false).map(q => [q.question,q.answer]);
-
-  const [open,setOpen] = useState(0);
-
-  return (
-    <PageMotion>
-      <PageIntro
-        eyebrow="HELP CENTRE"
-        title={<>Questions? We've got <span className="gradient-text">answers.</span></>}
-        description="Find quick answers to common questions about our studio and services."
-      />
-      <section className="container faq-section">
-        <div className="faq-list">
-          {questions.map(([q,a],i) => (
-            <div className={`faq-item ${open===i ? "active" : ""}`} key={q}>
-              <button className="faq-question" onClick={() => setOpen(open===i ? -1 : i)}>
-                <span>{q}</span>
-                {open===i ? <Minus size={19}/> : <Plus size={19}/>}
-              </button>
-              <AnimatePresence initial={false}>
-                {open===i && (
-                  <motion.div
-                    className="faq-answer"
-                    initial={{ height:0, opacity:0 }}
-                    animate={{ height:"auto", opacity:1 }}
-                    exit={{ height:0, opacity:0 }}
-                  >
-                    <p>{a}</p>
-                  </motion.div>
-                )}
-              </AnimatePresence>
-            </div>
-          ))}
-        </div>
-      </section>
-    </PageMotion>
-  );
+ const siteContent=useContext(SiteContentContext);
+ const questions=(siteContent.faq?.length?siteContent.faq:[{question:"What is Zelvon Studios?",answer:"Zelvon Studios is a creative digital studio working across websites, online communities, social media and Roblox development."},{question:"What services do you offer?",answer:"Our services include Discord server development, social media management, website design and Roblox game development."},{question:"How can I work with Zelvon Studios?",answer:"Visit our Contact page and send us a message describing your idea or project."}]).filter(q=>q.published!==false).map(q=>[q.question,q.answer]);
+ const [open,setOpen]=useState(0),[form,setForm]=useState({name:"",email:"",question:""}),[busy,setBusy]=useState(false),[sent,setSent]=useState(""),[error,setError]=useState("");
+ async function ask(e){e.preventDefault();setBusy(true);setSent("");setError("");try{await addDoc(collection(db,"publicQuestions"),{name:form.name.trim(),email:form.email.trim(),question:form.question.trim(),status:"New",createdAt:serverTimestamp()});setForm({name:"",email:"",question:""});setSent("Your question has been sent to the studio for review.");}catch(err){setError("Could not send your question. Please try again.");}finally{setBusy(false)}}
+ return <PageMotion><PageIntro eyebrow="HELP CENTRE" title={<>Questions? We\u0027ve got <span className="gradient-text">answers.</span></>} description="Find answers to common questions or send the studio a question of your own."/><section className="container faq-section"><div className="faq-list">{questions.map(([q,a],i)=><div className={"faq-item "+(open===i?"active":"")} key={q}><button className="faq-question" onClick={()=>setOpen(open===i?-1:i)}><span>{q}</span>{open===i?<Minus size={19}/>:<Plus size={19}/>}</button><AnimatePresence initial={false}>{open===i&&<motion.div className="faq-answer" initial={{height:0,opacity:0}} animate={{height:"auto",opacity:1}} exit={{height:0,opacity:0}}><p>{a}</p></motion.div>}</AnimatePresence></div>)}</div>
+ <form className="contact-form faq-ask-form" onSubmit={ask}><span className="eyebrow">CAN\u0027T FIND YOUR ANSWER?</span><h2>Ask us a question</h2><p>Questions are reviewed by the team. Helpful answers may be added to this FAQ after approval.</p><div className="contact-field"><label>Your name</label><input required maxLength="80" value={form.name} onChange={e=>setForm(v=>({...v,name:e.target.value}))}/></div><div className="contact-field"><label>Email address (private)</label><input type="email" required maxLength="254" value={form.email} onChange={e=>setForm(v=>({...v,email:e.target.value}))}/></div><div className="contact-field"><label>Your question</label><textarea required rows="4" maxLength="1000" value={form.question} onChange={e=>setForm(v=>({...v,question:e.target.value}))}/></div><button className="primary-btn" disabled={busy}>{busy?"Sending…":"Send question"} <Send size={15}/></button>{sent&&<p className="muted">{sent}</p>}{error&&<p className="form-error">{error}</p>}</form></section></PageMotion>;
 }
-function Contact() {
-  const [form,setForm] = useState({name:"",email:"",subject:"",message:""});
-  const [sent,setSent] = useState(false);
-  const [sending,setSending] = useState(false);
-  const [error,setError] = useState("");
-
-  function update(e) {
-    setForm(old => ({ ...old, [e.target.name]:e.target.value }));
-  }
-
-  async function submit(e) {
-    e.preventDefault();
-    setSending(true);
-    setError("");
-    setSent(false);
-    try {
-      await addDoc(collection(db,"projectSubmissions"), {
-        name:form.name.trim(),
-        email:form.email.trim(),
-        subject:form.subject.trim(),
-        message:form.message.trim(),
-        status:"New",
-        source:"website",
-        createdAt:serverTimestamp()
-      });
-      setSent(true);
-      setForm({name:"",email:"",subject:"",message:""});
-    } catch (err) {
-      setError("Your project could not be sent. Please try again or contact us through Discord.");
-    } finally {
-      setSending(false);
-    }
-  }
-
-  return (
-    <PageMotion>
-      <PageIntro
-        eyebrow="LET'S CONNECT"
-        title={<>Let's start something <span className="gradient-text">great.</span></>}
-        description="Tell us about your idea, project or question. We'd love to hear from you."
-      />
-      <section className="container contact-section">
-        <div className="contact-info">
-          <span className="eyebrow">GET IN TOUCH</span>
-          <h2>Every good project starts with a conversation.</h2>
-          <p>Tell us what you want to create and we'll help you explore the next steps.</p>
-          <a className="contact-link" href="https://discord.gg/3qVKq8HyRN" target="_blank" rel="noreferrer">
-            <MessageCircle/> <span>Join our Discord</span><ArrowUpRight size={15}/>
-          </a>
-          <a className="contact-link" href="https://www.instagram.com/zelvonstudios?evlk=MTFrMGM2OG45MXE1YQ==" target="_blank" rel="noreferrer">
-            <Instagram/> <span>Follow on Instagram</span><ArrowUpRight size={15}/>
-          </a>
-        </div>
-        <form className="contact-form" onSubmit={submit}>
-          <div className="contact-field">
-            <label htmlFor="contact-name">Your name</label>
-            <input id="contact-name" name="name" value={form.name} onChange={update} required placeholder="Enter your name"/>
-          </div>
-          <div className="contact-field">
-            <label htmlFor="contact-email">Email address</label>
-            <input id="contact-email" name="email" type="email" value={form.email} onChange={update} required placeholder="you@example.com"/>
-          </div>
-          <div className="contact-field">
-            <label htmlFor="contact-subject">Project / service</label>
-            <input id="contact-subject" name="subject" value={form.subject} onChange={update} required placeholder="What would you like us to build?"/>
-          </div>
-          <div className="contact-field contact-field-full">
-            <label htmlFor="contact-message">Project details</label>
-            <textarea id="contact-message" name="message" value={form.message} onChange={update} required rows="5" placeholder="Tell us about your idea, requirements and budget if known..."/>
-          </div>
-          <div className="contact-submit">
-            <button className="primary-btn" type="submit" disabled={sending}>
-              {sending ? "Sending…" : "Send project enquiry"} <Send size={16}/>
-            </button>
-            <small>Your enquiry goes to the private Founder Portal. Your email address is included so the studio can reply.</small>
-          </div>
-          {sent && <p className="muted">Your project enquiry has been sent. The studio will review it and contact you by email.</p>}
-          {error && <p className="form-error">{error}</p>}
-        </form>
-      </section>
-    </PageMotion>
-  );
-}
-
 function Login({ isFounder }) {
   const navigate = useNavigate();
   const [email,setEmail] = useState("");
