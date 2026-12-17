@@ -3,7 +3,7 @@ import { addDoc, collection, deleteDoc, doc, getDoc, onSnapshot, orderBy, query,
 import { createUserWithEmailAndPassword, deleteUser, getAuth, signOut as signOutSecondary } from "firebase/auth";
 import { initializeApp, deleteApp } from "firebase/app";
 import { auth, db, firebaseConfig } from "./firebase";
-import { Save, Plus, Trash2, UserPlus, PauseCircle, PlayCircle, BarChart3, Palette, Globe, Users, Newspaper, Presentation, Star, HelpCircle, Image as ImageIcon, Settings, ListTodo, ShieldCheck, FolderKanban, Mail } from "lucide-react";
+import { Save, Plus, Trash2, UserPlus, PauseCircle, PlayCircle, BarChart3, Palette, Globe, Users, Newspaper, Presentation, Star, HelpCircle, Image as ImageIcon, Settings, ListTodo, ShieldCheck, FolderKanban, Mail, MessageSquare } from "lucide-react";
 
 const seed = {
  home:{eyebrow:"CREATIVE TECHNOLOGY STUDIO",title:"Ideas deserve a bigger digital life.",description:"We design digital experiences, build online communities and create technology that helps ideas move forward.",heroImage:"https://images.unsplash.com/photo-1521737711867-e3b97375f902?auto=format&fit=crop&w=1500&q=90"},
@@ -18,8 +18,8 @@ const seed = {
  ],
  contact:{instagram:"https://www.instagram.com/zelvonstudios?evlk=MTFrMGM2OG45MXE1YQ==",discord:"https://discord.gg/3qVKq8HyRN",email:""}
 };
-const permissions=[["editContent","Edit website content"],["manageTeam","Manage team profiles"],["manageNews","Manage news and presentations"],["moderateReviews","Moderate reviews"],["manageEnquiries","Manage project enquiries"],["manageFaq","Manage FAQ & Q&A"],["manageTasks","Manage workspace tasks"],["viewAnalytics","View analytics"]];
-const tabs=[["home","Home page",Globe],["about","About page",Settings],["services","Services",Settings],["team","Team",Users],["news","News",Newspaper],["presentations","Presentations",Presentation],["reviews","Reviews",Star],["faq","FAQ",HelpCircle],["design","Appearance",Palette],["analytics","Analytics",BarChart3],["projects","Project enquiries",FolderKanban],["staff","Staff access",ShieldCheck],["tasks","Tasks",ListTodo]];
+const permissions=[["editContent","Edit website content"],["manageTeam","Manage team profiles"],["manageNews","Manage news and presentations"],["moderateReviews","Moderate reviews"],["manageFeedback","Manage visitor feedback"],["manageEnquiries","Manage project enquiries"],["manageFaq","Manage FAQ & Q&A"],["manageTasks","Manage workspace tasks"],["viewAnalytics","View analytics"]];
+const tabs=[["home","Home page",Globe],["about","About page",Settings],["services","Services",Settings],["team","Team",Users],["news","News",Newspaper],["presentations","Presentations",Presentation],["reviews","Reviews",Star],["questions","Visitor questions",HelpCircle],["feedback","Feedback",MessageSquare],["faq","FAQ",HelpCircle],["design","Appearance",Palette],["analytics","Analytics",BarChart3],["projects","Project enquiries",FolderKanban],["staff","Staff access",ShieldCheck],["tasks","Tasks",ListTodo]];
 const defaults={
  services:[
  {title:"Discord Server Development",tag:"Community systems",description:"Thoughtfully structured Discord spaces, roles, channels, onboarding and moderation workflows.",image:"https://images.unsplash.com/photo-1525186402429-b4ff38bedec6?auto=format&fit=crop&w=1200&q=85",published:true},
@@ -46,7 +46,7 @@ function RecordEditor({kind,title,items,onChange,fields,onImageUpload}) {
 }
 export function FounderTools({user}){
  const [tab,setTab]=useState("home"),[site,setSite]=useState(seed),[status,setStatus]=useState(""),[saving,setSaving]=useState(false);
- const [metrics,setMetrics]=useState([]),[staff,setStaff]=useState([]),[tasks,setTasks]=useState([]),[submissions,setSubmissions]=useState([]),[taskTitle,setTaskTitle]=useState(""),[taskAssignee,setTaskAssignee]=useState("");
+ const [metrics,setMetrics]=useState([]),[staff,setStaff]=useState([]),[tasks,setTasks]=useState([]),[submissions,setSubmissions]=useState([]),[visitorQuestions,setVisitorQuestions]=useState([]),[visitorReviews,setVisitorReviews]=useState([]),[visitorFeedback,setVisitorFeedback]=useState([]),[taskTitle,setTaskTitle]=useState(""),[taskAssignee,setTaskAssignee]=useState("");
  const [staffUsername,setStaffUsername]=useState(""),[staffPassword,setStaffPassword]=useState(""),[staffRole,setStaffRole]=useState("Member"),[staffPermissions,setStaffPermissions]=useState(["viewAnalytics"]),[staffStatus,setStaffStatus]=useState(""),[creating,setCreating]=useState(false),[createdCredentials,setCreatedCredentials]=useState(null);
  useEffect(()=>{
   const u1=onSnapshot(doc(db,"publicContent","site"),s=>{if(s.exists())setSite(v=>({...seed,...s.data(),home:{...seed.home,...s.data().home},about:{...seed.about,...s.data().about},design:{...seed.design,...s.data().design}}));},e=>setStatus("Content read error: "+e.message));
@@ -104,7 +104,7 @@ export function FounderTools({user}){
 }
 function MetricEditor({metric,onSave}){const [value,setValue]=useState(metric.value??"");const [verified,setVerified]=useState(!!metric.verified);useEffect(()=>{setValue(metric.value??"");setVerified(!!metric.verified)},[metric.value,metric.verified]);return <article className="cms-metric"><div><b>{metric.label||metric.id}</b><small>{metric.note}</small></div><input value={value} onChange={e=>setValue(e.target.value)} placeholder="Value"/><label className="cms-check"><input type="checkbox" checked={verified} onChange={e=>setVerified(e.target.checked)}/>Verified</label><button type="button" onClick={()=>onSave(metric,value,verified)}>Save</button></article>}
 export function StudioTools({user}) {
- const [tab,setTab]=useState("overview"),[profile,setProfile]=useState(null),[tasks,setTasks]=useState([]),[site,setSite]=useState(seed),[metrics,setMetrics]=useState([]),[submissions,setSubmissions]=useState([]),[error,setError]=useState(""),[saved,setSaved]=useState(""),[busy,setBusy]=useState(false);
+ const [tab,setTab]=useState("overview"),[profile,setProfile]=useState(null),[tasks,setTasks]=useState([]),[site,setSite]=useState(seed),[metrics,setMetrics]=useState([]),[submissions,setSubmissions]=useState([]),[visitorQuestions,setVisitorQuestions]=useState([]),[visitorReviews,setVisitorReviews]=useState([]),[visitorFeedback,setVisitorFeedback]=useState([]),[error,setError]=useState(""),[saved,setSaved]=useState(""),[busy,setBusy]=useState(false);
  useEffect(()=>{
   const a=onSnapshot(doc(db,"staffProfiles",user.uid),s=>setProfile(s.exists()?s.data():null),e=>setError(e.message));
   const b=onSnapshot(query(collection(db,"workspaceTasks"),where("assignedUid","==",user.uid)),s=>setTasks(s.docs.map(d=>({id:d.id,...d.data()})).sort((x,y)=>(y.createdAt?.toMillis?.()||0)-(x.createdAt?.toMillis?.()||0))),e=>setError(e.message));
