@@ -49,6 +49,42 @@ service cloud.firestore {
       allow delete: if isFounder() || staffCan('manageEnquiries');
     }
 
+    match /publicQuestions/{submissionId} {
+      allow create: if request.resource.data.keys().hasAll(['name','email','question','status','createdAt'])
+        && request.resource.data.keys().hasOnly(['name','email','question','status','createdAt'])
+        && request.resource.data.name is string && request.resource.data.name.size() > 0 && request.resource.data.name.size() <= 80
+        && request.resource.data.email is string && request.resource.data.email.size() > 3 && request.resource.data.email.size() <= 254
+        && request.resource.data.question is string && request.resource.data.question.size() > 0 && request.resource.data.question.size() <= 1000
+        && request.resource.data.status == 'New';
+      allow read, delete: if isFounder() || staffCan('manageFaq');
+      allow update: if isFounder() || staffCan('manageFaq');
+    }
+
+    match /publicReviews/{submissionId} {
+      allow create: if request.resource.data.keys().hasAll(['name','email','role','rating','quote','status','createdAt'])
+        && request.resource.data.keys().hasOnly(['name','email','role','rating','quote','status','createdAt'])
+        && request.resource.data.name is string && request.resource.data.name.size() > 0 && request.resource.data.name.size() <= 80
+        && request.resource.data.email is string && request.resource.data.email.size() > 3 && request.resource.data.email.size() <= 254
+        && request.resource.data.role is string && request.resource.data.role.size() <= 100
+        && request.resource.data.quote is string && request.resource.data.quote.size() > 0 && request.resource.data.quote.size() <= 1200
+        && request.resource.data.rating is int && request.resource.data.rating >= 1 && request.resource.data.rating <= 5
+        && request.resource.data.status == 'Pending';
+      allow read, delete: if isFounder() || staffCan('moderateReviews');
+      allow update: if isFounder() || staffCan('moderateReviews');
+    }
+
+    match /publicFeedback/{submissionId} {
+      allow create: if request.resource.data.keys().hasAll(['name','message','status','createdAt'])
+        && request.resource.data.keys().hasOnly(['name','message','status','createdAt'])
+        && request.resource.data.name is string && request.resource.data.name.size() <= 80
+        && request.resource.data.message is string && request.resource.data.message.size() > 0 && request.resource.data.message.size() <= 2000
+        && request.resource.data.status == 'New';
+      allow read, delete: if isFounder() || staffCan('manageFeedback');
+      allow update: if isFounder() || (staffCan('manageFeedback')
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status','reviewedAt'])
+        && request.resource.data.status == 'Reviewed');
+    }
+
     match /staffUsernames/{username} {
       // Username login needs a single-document lookup; do not allow public collection listing.
       allow get: if true;
