@@ -42,7 +42,11 @@ service cloud.firestore {
         && request.resource.data.message.size() <= 5000
         && request.resource.data.status == 'New'
         && request.resource.data.source == 'website';
-      allow read, update, delete: if isFounder();
+      allow read: if isFounder() || staffCan('manageEnquiries');
+      allow update: if isFounder() || (staffCan('manageEnquiries')
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status','updatedAt'])
+        && request.resource.data.status in ['New','Reviewing','Contacted','In progress','Completed','Declined']);
+      allow delete: if isFounder() || staffCan('manageEnquiries');
     }
 
     match /staffUsernames/{username} {
@@ -68,7 +72,9 @@ service cloud.firestore {
         || (staffCan('manageNews')
           && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['news','presentations','updatedAt']))
         || (staffCan('moderateReviews')
-          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['reviews','updatedAt']));
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['reviews','updatedAt']))
+        || (staffCan('manageFaq')
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['faq','updatedAt']));
       allow delete: if isFounder();
     }
 
