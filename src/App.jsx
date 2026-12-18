@@ -44,6 +44,18 @@ function ManagedImage({src,...props}) {
   return <img src={resolved||undefined} {...props}/>;
 }
 
+function SiteVisitTracker() {
+  const location = useLocation();
+  useEffect(() => {
+    if (["/founder", "/studio", "/founder/dashboard", "/studio/dashboard"].includes(location.pathname)) return;
+    const day = new Date().toISOString().slice(0,10);
+    const key = "zelvon-view-" + day + "-" + location.pathname;
+    try { if (sessionStorage.getItem(key)) return; sessionStorage.setItem(key, "1"); } catch {}
+    addDoc(collection(db, "siteVisits"), { path: location.pathname || "/", day, createdAt: serverTimestamp() }).catch(() => {});
+  }, [location.pathname]);
+  return null;
+}
+
 function PageMotion({ children }) {
   return (
     <motion.main
@@ -750,6 +762,17 @@ export default function App() {
     } catch { return "#fbfcff"; }
   });
   useEffect(() => {
+    const hex = backgroundColor.replace("#", "");
+    const rgb = [0,2,4].map(i => parseInt(hex.slice(i,i+2),16));
+    const luminance = (0.2126*rgb[0] + 0.7152*rgb[1] + 0.0722*rgb[2]) / 255;
+    const dark = luminance < 0.48;
+    document.documentElement.dataset.palette = dark ? "dark" : "light";
+    document.documentElement.style.setProperty("--page-bg", backgroundColor);
+    document.documentElement.style.setProperty("--ink", dark ? "#f4f7ff" : "#202b43");
+    document.documentElement.style.setProperty("--muted", dark ? "#c0c9da" : "#74809a");
+    document.documentElement.style.setProperty("--line", dark ? "#43516a" : "#e7ebf5");
+    document.documentElement.style.setProperty("--surface", dark ? "#202b3d" : "#ffffff");
+    document.documentElement.style.setProperty("--soft", dark ? "#2a3850" : "#f0f4ff");
     document.body.style.background = backgroundColor;
     try { localStorage.setItem("zelvon-personal-background-color",backgroundColor); } catch {}
   },[backgroundColor]);
@@ -767,6 +790,7 @@ export default function App() {
 
   return (
     <HashRouter>
+      <SiteVisitTracker/>
       <SiteContentContext.Provider value={siteContent}>
       <div className="app-shell">
         <Header onCustomize={() => setCustomizeOpen(true)}/>
