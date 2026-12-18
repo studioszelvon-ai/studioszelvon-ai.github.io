@@ -94,7 +94,18 @@ function Header({ onCustomize }) {
     if (!currentUser) { setAccountProfile(null); return; }
     try {
       const profileSnap = await getDoc(doc(db, "publicProfiles", currentUser.uid));
-      const safeProfile = profileSnap.exists() ? profileSnap.data() : null;
+      let safeProfile = profileSnap.exists() ? profileSnap.data() : null;
+      if (!safeProfile && currentUser.uid === FOUNDER_UID) {
+        safeProfile = {uid:currentUser.uid,displayName:currentUser.displayName||"Tanish",username:"",role:"Founder",bio:"",photoUrl:"",instagramUrl:"",discordUrl:"",websiteUrl:"",status:"active"};
+        await setDoc(doc(db,"publicProfiles",currentUser.uid),safeProfile);
+      } else if (!safeProfile) {
+        const staffSnap = await getDoc(doc(db,"staffProfiles",currentUser.uid));
+        if (staffSnap.exists() && staffSnap.data().active === true) {
+          const staff = staffSnap.data();
+          safeProfile = {uid:currentUser.uid,displayName:staff.name||staff.username||currentUser.displayName||"Zelvon member",username:staff.username||"",role:staff.role||"Member",bio:"",photoUrl:"",instagramUrl:"",discordUrl:"",websiteUrl:"",status:"active"};
+          await setDoc(doc(db,"publicProfiles",currentUser.uid),safeProfile);
+        }
+      }
       setAccountProfile(safeProfile);
       setProfileDraft({displayName:safeProfile?.displayName||currentUser.displayName||"",bio:safeProfile?.bio||"",instagramUrl:safeProfile?.instagramUrl||"",discordUrl:safeProfile?.discordUrl||"",websiteUrl:safeProfile?.websiteUrl||""});
     } catch { setAccountProfile(null); }
@@ -187,6 +198,7 @@ function Header({ onCustomize }) {
               <span className="site-public-avatar">{selectedMember.photoUrl?<img src={selectedMember.photoUrl} alt=""/>:(selectedMember.displayName||"Z").split(" ").map(x=>x[0]).slice(0,2).join("").toUpperCase()}</span>
               <h3>{selectedMember.displayName||"Zelvon member"}</h3><span className="site-public-role">{selectedMember.id===FOUNDER_UID?"Founder":selectedMember.role||"Member"}</span>
               <p>{selectedMember.bio||"A member of the Zelvon Studios team."}</p>
+              <div className="site-public-links">{selectedMember.instagramUrl&&<a href={selectedMember.instagramUrl} target="_blank" rel="noreferrer"><Instagram size={16}/> Instagram</a>}{selectedMember.discordUrl&&<a href={selectedMember.discordUrl} target="_blank" rel="noreferrer"><MessageCircle size={16}/> Discord</a>}{selectedMember.websiteUrl&&<a href={selectedMember.websiteUrl} target="_blank" rel="noreferrer"><Globe size={16}/> Website / Contact</a>}</div>
               <button className="secondary-btn" onClick={()=>setSelectedMember(null)}>Back to members</button>
             </div> : section==="members" ? <div className="site-members-content">
               <label className="site-members-search"><Search size={17}/><input value={search} onChange={e=>setSearch(e.target.value)} placeholder="Search members by name or role..."/></label>
