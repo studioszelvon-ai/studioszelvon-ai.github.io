@@ -76,6 +76,7 @@ function Header({ onCustomize }) {
   const [accountUser, setAccountUser] = useState(null);
   const [accountProfile, setAccountProfile] = useState(null);
   const [members, setMembers] = useState([]);
+  const [presenceTick, setPresenceTick] = useState(Date.now());
   const [search, setSearch] = useState("");
   const [selectedMember, setSelectedMember] = useState(null);
   const [profileDraft, setProfileDraft] = useState({displayName:"",bio:"",instagramUrl:"",discordUrl:"",websiteUrl:""});
@@ -115,6 +116,11 @@ function Header({ onCustomize }) {
     return onSnapshot(collection(db, "publicProfiles"), snap => {
       setMembers(snap.docs.map(d => ({ id:d.id, ...d.data() })));
     }, () => setMembers([]));
+  }, [open, section]);
+  useEffect(() => {
+    if (!open || section !== "members") return;
+    const timer = setInterval(() => setPresenceTick(Date.now()), 30000);
+    return () => clearInterval(timer);
   }, [open, section]);
   // Keep signed-in members marked online while they are actively using the site.
   // Members become offline automatically when their heartbeat is older than two minutes.
