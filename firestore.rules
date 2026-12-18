@@ -23,32 +23,32 @@ service cloud.firestore {
 
     function staffCan(permission) {
       return activeStaff()
-        && staffProfile().permissions[permission] == true;
+        && staffProfile().permissions.get(permission, false) == true;
     }
 
     function permissionsWithinCaller() {
       return
-        (request.resource.data.permissions.editContent != true || staffProfile().permissions.editContent == true)
-        && (request.resource.data.permissions.manageTeam != true || staffProfile().permissions.manageTeam == true)
-        && (request.resource.data.permissions.manageNews != true || staffProfile().permissions.manageNews == true)
-        && (request.resource.data.permissions.moderateReviews != true || staffProfile().permissions.moderateReviews == true)
-        && (request.resource.data.permissions.manageFeedback != true || staffProfile().permissions.manageFeedback == true)
-        && (request.resource.data.permissions.manageEnquiries != true || staffProfile().permissions.manageEnquiries == true)
-        && (request.resource.data.permissions.manageFaq != true || staffProfile().permissions.manageFaq == true)
-        && (request.resource.data.permissions.manageTasks != true || staffProfile().permissions.manageTasks == true)
-        && (request.resource.data.permissions.assignTasks != true || staffProfile().permissions.assignTasks == true)
-        && (request.resource.data.permissions.deleteTasks != true || staffProfile().permissions.deleteTasks == true)
-        && (request.resource.data.permissions.viewAnalytics != true || staffProfile().permissions.viewAnalytics == true)
-        && (request.resource.data.permissions.manageStaff != true || staffProfile().permissions.manageStaff == true)
-        && (request.resource.data.permissions.manageRoles != true || staffProfile().permissions.manageRoles == true)
-        && (request.resource.data.permissions.editStaffPermissions != true || staffProfile().permissions.editStaffPermissions == true)
-        && (request.resource.data.permissions.promoteStaff != true || staffProfile().permissions.promoteStaff == true)
-        && (request.resource.data.permissions.demoteStaff != true || staffProfile().permissions.demoteStaff == true)
-        && (request.resource.data.permissions.warnStaff != true || staffProfile().permissions.warnStaff == true)
-        && (request.resource.data.permissions.suspendStaff != true || staffProfile().permissions.suspendStaff == true)
-        && (request.resource.data.permissions.viewDiscipline != true || staffProfile().permissions.viewDiscipline == true)
+        (request.resource.data.permissions.get('editContent', false) != true || staffProfile().permissions.get('editContent', false) == true)
+        && (request.resource.data.permissions.get('manageTeam', false) != true || staffProfile().permissions.get('manageTeam', false) == true)
+        && (request.resource.data.permissions.get('manageNews', false) != true || staffProfile().permissions.get('manageNews', false) == true)
+        && (request.resource.data.permissions.get('moderateReviews', false) != true || staffProfile().permissions.get('moderateReviews', false) == true)
+        && (request.resource.data.permissions.get('manageFeedback', false) != true || staffProfile().permissions.get('manageFeedback', false) == true)
+        && (request.resource.data.permissions.get('manageEnquiries', false) != true || staffProfile().permissions.get('manageEnquiries', false) == true)
+        && (request.resource.data.permissions.get('manageFaq', false) != true || staffProfile().permissions.get('manageFaq', false) == true)
+        && (request.resource.data.permissions.get('manageTasks', false) != true || staffProfile().permissions.get('manageTasks', false) == true)
+        && (request.resource.data.permissions.get('assignTasks', false) != true || staffProfile().permissions.get('assignTasks', false) == true)
+        && (request.resource.data.permissions.get('deleteTasks', false) != true || staffProfile().permissions.get('deleteTasks', false) == true)
+        && (request.resource.data.permissions.get('viewAnalytics', false) != true || staffProfile().permissions.get('viewAnalytics', false) == true)
+        && (request.resource.data.permissions.get('manageStaff', false) != true || staffProfile().permissions.get('manageStaff', false) == true)
+        && (request.resource.data.permissions.get('manageRoles', false) != true || staffProfile().permissions.get('manageRoles', false) == true)
+        && (request.resource.data.permissions.get('editStaffPermissions', false) != true || staffProfile().permissions.get('editStaffPermissions', false) == true)
+        && (request.resource.data.permissions.get('promoteStaff', false) != true || staffProfile().permissions.get('promoteStaff', false) == true)
+        && (request.resource.data.permissions.get('demoteStaff', false) != true || staffProfile().permissions.get('demoteStaff', false) == true)
+        && (request.resource.data.permissions.get('warnStaff', false) != true || staffProfile().permissions.get('warnStaff', false) == true)
+        && (request.resource.data.permissions.get('suspendStaff', false) != true || staffProfile().permissions.get('suspendStaff', false) == true)
+        && (request.resource.data.permissions.get('viewDiscipline', false) != true || staffProfile().permissions.get('viewDiscipline', false) == true)
         && (request.resource.data.permissions.manageAnnouncements != true || staffProfile().permissions.manageAnnouncements == true)
-        && (request.resource.data.permissions.viewAuditLog != true || staffProfile().permissions.viewAuditLog == true);
+        && (request.resource.data.permissions.get('viewAuditLog', false) != true || staffProfile().permissions.get('viewAuditLog', false) == true);
     }
 
     match /projectSubmissions/{submissionId} {
