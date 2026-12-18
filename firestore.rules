@@ -183,13 +183,19 @@ service cloud.firestore {
           && request.resource.data.photoUrl.size() <= 500);
       allow update: if isFounder()
         || (signedIn() && request.auth.uid == uid
-          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['displayName','bio','photoUrl','status','lastSeen','updatedAt'])
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['displayName','bio','photoUrl','instagramUrl','discordUrl','websiteUrl','status','lastSeen','updatedAt'])
           && request.resource.data.displayName is string
           && request.resource.data.displayName.size() <= 60
           && request.resource.data.bio is string
           && request.resource.data.bio.size() <= 240
           && request.resource.data.photoUrl is string
-          && request.resource.data.photoUrl.size() <= 500);
+          && request.resource.data.photoUrl.size() <= 1500
+          && request.resource.data.instagramUrl is string
+          && request.resource.data.instagramUrl.size() <= 300
+          && request.resource.data.discordUrl is string
+          && request.resource.data.discordUrl.size() <= 300
+          && request.resource.data.websiteUrl is string
+          && request.resource.data.websiteUrl.size() <= 300);
       allow delete: if isFounder();
     }
 
