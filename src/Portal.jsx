@@ -81,7 +81,34 @@ export function FounderTools({user}){
  useEffect(()=>{
   const u1=onSnapshot(doc(db,"publicContent","site"),s=>{if(s.exists())setSite(v=>({...seed,...s.data(),home:{...seed.home,...s.data().home},about:{...seed.about,...s.data().about},design:{...seed.design,...s.data().design}}));},e=>setStatus("Content read error: "+e.message));
   const u2=onSnapshot(collection(db,"publicMetrics"),s=>setMetrics(s.docs.map(d=>({id:d.id,...d.data()}))),e=>setStatus("Metrics error: "+e.message));
-  const u3=onSnapshot(collection(db,"staffProfiles"),s=>setStaff(s.docs.map(d=>({id:d.id,...d.data()}))),e=>setStatus("Staff error: "+e.message));
+  const u3=onSnapshot(collection(db,"staffProfiles"),snap=>{
+   const staffRows=snap.docs.map(d=>({id:d.id,...d.data()}));
+   setStaff(staffRows);
+   // Founder-only migration: create safe public directory profiles for existing active staff.
+   // Private login emails and permissions are deliberately excluded.
+   staffRows.filter(member=>member.active===true).forEach(async member=>{
+    const profileRef=doc(db,"publicProfiles",member.id);
+    try{
+     const existing=await getDoc(profileRef);
+     const previous=existing.exists()?existing.data():{};
+     await setDoc(profileRef,{
+      uid:member.id,
+      displayName:previous.displayName||member.name||member.username||"Zelvon member",
+      username:member.username||"",
+      role:member.role||"Member",
+      bio:previous.bio||"",
+      photoUrl:previous.photoUrl||"",
+      instagramUrl:previous.instagramUrl||"",
+      discordUrl:previous.discordUrl||"",
+      websiteUrl:previous.websiteUrl||"",
+      status:previous.status||"offline",
+      ...(previous.lastSeen?{}:{lastSeen:null}),
+      ...(!existing.exists()?{createdAt:serverTimestamp()}:{}),
+      updatedAt:serverTimestamp()
+     },{merge:true});
+    }catch(error){setStatus("Could not publish a staff directory profile: "+error.message);}
+   });
+  },e=>setStatus("Staff error: "+e.message));
   const u4=onSnapshot(query(collection(db,"workspaceTasks"),orderBy("createdAt","desc")),s=>setTasks(s.docs.map(d=>({id:d.id,...d.data()}))),e=>setStatus("Tasks error: "+e.message));
   const u5=onSnapshot(query(collection(db,"projectSubmissions"),orderBy("createdAt","desc")),s=>setSubmissions(s.docs.map(d=>({id:d.id,...d.data()}))),e=>setStatus("Project enquiries error: "+e.message));
   const u6=onSnapshot(query(collection(db,"publicQuestions"),orderBy("createdAt","desc")),s=>setVisitorQuestions(s.docs.map(d=>({id:d.id,...d.data()}))),e=>setStatus("Questions error: "+e.message));
