@@ -12,7 +12,7 @@ import {
   LayoutDashboard, LogOut, LockKeyhole, CheckCircle2,
   MessagesSquare, Share2, PanelsTopLeft, Gamepad2,
   Newspaper, Presentation, Lightbulb, Rocket, Image,
-  BarChart3, Settings, Minus, Plus, Send
+  BarChart3, Settings, Minus, Plus, Send, Search
 } from "lucide-react";
 import {
   onAuthStateChanged,
@@ -20,7 +20,7 @@ import {
   signOut
 } from "firebase/auth";
 import { auth, db } from "./firebase";
-import { addDoc, collection, doc, getDoc, onSnapshot, serverTimestamp, updateDoc } from "firebase/firestore";
+import { addDoc, collection, doc, getDoc, onSnapshot, serverTimestamp, setDoc, updateDoc } from "firebase/firestore";
 
 import { BarChart, Bar, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 import { FounderTools, StudioTools } from "./Portal";
@@ -116,6 +116,16 @@ function Header({ onCustomize }) {
       setMembers(snap.docs.map(d => ({ id:d.id, ...d.data() })));
     }, () => setMembers([]));
   }, [open, section]);
+  // Keep signed-in members marked online while they are actively using the site.
+  // Members become offline automatically when their heartbeat is older than two minutes.
+  useEffect(() => {
+    if (!accountUser || !accountProfile) return;
+    const profileRef = doc(db, "publicProfiles", accountUser.uid);
+    const heartbeat = () => updateDoc(profileRef, { status: "active", lastSeen: serverTimestamp() }).catch(() => {});
+    heartbeat();
+    const timer = setInterval(heartbeat, 60000);
+    return () => clearInterval(timer);
+  }, [accountUser, accountProfile?.uid]);
 
   async function savePublicProfile() {
     if (!accountUser) return;
@@ -139,7 +149,11 @@ function Header({ onCustomize }) {
   const visibleMembers = members.filter(member => {
     const haystack = [member.displayName, member.username, member.role, member.bio].join(" ").toLowerCase();
     return haystack.includes(search.toLowerCase());
-  });
+  }).sort((a,b) => (a.id === FOUNDER_UID ? -1 : b.id === FOUNDER_UID ? 1 : 0));
+  const memberIsOnline = member => {
+    const seen = member.lastSeen?.toMillis ? member.lastSeen.toMillis() : (member.lastSeen?.seconds ? member.lastSeen.seconds * 1000 : 0);
+    return !!seen && Date.now() - seen < 120000;
+  };
 
   return (
     <>
@@ -189,6 +203,7 @@ function Header({ onCustomize }) {
               <div className="site-members-grid">{visibleMembers.map(member=><button className="site-member-card" key={member.id} onClick={()=>setSelectedMember(member)}>
                 <span className="site-public-avatar small">{member.photoUrl?<img src={member.photoUrl} alt=""/>:(member.displayName||"Z").split(" ").map(x=>x[0]).slice(0,2).join("").toUpperCase()}</span>
                 <span className="site-member-copy"><b>{member.displayName||"Zelvon member"}</b><small>{member.id===FOUNDER_UID?"Founder":member.role||"Member"}</small></span>
+                <span className={memberIsOnline(member)?"site-member-presence online":"site-member-presence"}><i/>{memberIsOnline(member)?"Online":"Offline"}</span>
                 <ArrowUpRight size={16}/>
               </button>)}
               {visibleMembers.length===0&&<p className="site-members-empty">No public member profiles found yet.</p>}</div>
