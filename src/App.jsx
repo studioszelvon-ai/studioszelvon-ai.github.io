@@ -6,7 +6,7 @@ import {
 } from "react-router-dom";
 import { AnimatePresence, motion } from "framer-motion";
 import {
-  ArrowRight, ArrowUpRight, Menu, X, Sparkles,
+  ArrowRight, ArrowUpRight, Menu, X, Sparkles, UserRound,
   ShieldCheck, Users, Heart, FolderKanban, TrendingUp,
   MessageCircle, Instagram, Mail, Palette, Bot,
   LayoutDashboard, LogOut, LockKeyhole, CheckCircle2,
@@ -71,9 +71,19 @@ function PageMotion({ children }) {
 
 function Header({ onCustomize }) {
   const [open, setOpen] = useState(false);
+  const [accountUser, setAccountUser] = useState(null);
+  const [accountProfile, setAccountProfile] = useState(null);
   const location = useLocation();
 
   useEffect(() => setOpen(false), [location.pathname]);
+  useEffect(() => onAuthStateChanged(auth, async currentUser => {
+    setAccountUser(currentUser || null);
+    if (!currentUser) { setAccountProfile(null); return; }
+    try {
+      const profileSnap = await getDoc(doc(db, "publicProfiles", currentUser.uid));
+      setAccountProfile(profileSnap.exists() ? profileSnap.data() : null);
+    } catch { setAccountProfile(null); }
+  }), []);
 
   return (
     <header className="site-header">
@@ -98,6 +108,17 @@ function Header({ onCustomize }) {
           <button className="customize-btn" onClick={onCustomize}>
             <Palette size={16}/> Customize
           </button>
+          <Link
+            className="site-profile-btn"
+            to={accountUser ? (accountUser.uid === FOUNDER_UID ? "/founder/dashboard" : "/studio/dashboard") : "/studio"}
+            aria-label={accountUser ? "Open your Zelvon profile and portal" : "Sign in to your Zelvon account"}
+            title={accountUser ? (accountProfile?.displayName || accountUser.displayName || "My profile") : "Account sign in"}
+          >
+            {accountProfile?.photoUrl
+              ? <img src={accountProfile.photoUrl} alt="" />
+              : <UserRound size={19}/>}
+            <span>{accountUser ? "Profile" : "Sign in"}</span>
+          </Link>
           <Link className="nav-cta" to="/contact">
             Start a project <ArrowUpRight size={16}/>
           </Link>
