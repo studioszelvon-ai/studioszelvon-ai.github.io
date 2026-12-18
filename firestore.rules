@@ -159,7 +159,7 @@ service cloud.firestore {
           && uid != request.auth.uid
           && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['role','active','status','warningCount','permissions','updatedAt'])
           && (request.resource.data.role == resource.data.role
-            || (request.resource.data.role != resource.data.role && (staffCan('promoteStaff') || staffCan('demoteStaff'))))
+            || (request.resource.data.role != resource.data.role && (staffCan('promoteStaff') || staffCan('demoteStaff') || staffCan('manageRoles'))))
           && (request.resource.data.active == resource.data.active
             || staffCan('suspendStaff'))
           && (request.resource.data.warningCount == resource.data.warningCount
@@ -178,7 +178,7 @@ service cloud.firestore {
     }
 
     match /staffDiscipline/{recordId} {
-      allow read: if isFounder() || staffCan('viewDiscipline');
+      allow read: if isFounder() || staffCan('viewDiscipline') || staffCan('viewAuditLog');
       allow create: if isFounder()
         || (request.resource.data.staffUid != request.auth.uid
           && request.resource.data.reason is string
