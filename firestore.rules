@@ -167,18 +167,20 @@ service cloud.firestore {
     }
 
     match /publicProfiles/{uid} {
-      allow read: if signedIn() && (isFounder() || activeStaff());
+      // These documents contain public profile fields only; never put login emails or permissions here.
+      allow read: if true;
       allow create: if isFounder()
-        || (signedIn() && request.auth.uid == uid
+        || (activeStaff() && request.auth.uid == uid
           && request.resource.data.keys().hasOnly(['uid','displayName','username','role','bio','photoUrl','status','lastSeen','createdAt'])
           && request.resource.data.uid == uid
+          && request.resource.data.username == staffProfile().username
+          && request.resource.data.role == staffProfile().role
           && request.resource.data.displayName is string
           && request.resource.data.displayName.size() <= 60
           && request.resource.data.bio is string
           && request.resource.data.bio.size() <= 240
           && request.resource.data.photoUrl is string
-          && request.resource.data.photoUrl.size() <= 500
-          && request.resource.data.role == 'Member');
+          && request.resource.data.photoUrl.size() <= 500);
       allow update: if isFounder()
         || (signedIn() && request.auth.uid == uid
           && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['displayName','bio','photoUrl','status','lastSeen','updatedAt'])
