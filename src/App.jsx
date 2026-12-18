@@ -71,9 +71,18 @@ function PageMotion({ children }) {
 
 function Header({ onCustomize }) {
   const [open, setOpen] = useState(false);
+  const [section, setSection] = useState("profile");
   const [accountUser, setAccountUser] = useState(null);
   const [accountProfile, setAccountProfile] = useState(null);
+  const [members, setMembers] = useState([]);
+  const [search, setSearch] = useState("");
+  const [selectedMember, setSelectedMember] = useState(null);
   const location = useLocation();
+  const isFounder = accountUser?.uid === FOUNDER_UID;
+  const portalPath = isFounder ? "/founder/dashboard" : "/studio/dashboard";
+  const displayName = accountProfile?.displayName || accountUser?.displayName || (isFounder ? "Tanish" : "Zelvon member");
+  const displayRole = isFounder ? "Founder" : (accountProfile?.role || "Member");
+  const initials = displayName.split(/[\\s._-]+/).filter(Boolean).slice(0,2).map(x=>x[0]?.toUpperCase()).join("") || "Z";
 
   useEffect(() => setOpen(false), [location.pathname]);
   useEffect(() => onAuthStateChanged(auth, async currentUser => {
@@ -84,50 +93,77 @@ function Header({ onCustomize }) {
       setAccountProfile(profileSnap.exists() ? profileSnap.data() : null);
     } catch { setAccountProfile(null); }
   }), []);
+  useEffect(() => {
+    if (!open || section !== "members") return;
+    return onSnapshot(collection(db, "publicProfiles"), snap => {
+      setMembers(snap.docs.map(d => ({ id:d.id, ...d.data() })));
+    }, () => setMembers([]));
+  }, [open, section]);
+
+  const visibleMembers = members.filter(member => {
+    const haystack = [member.displayName, member.username, member.role, member.bio].join(" ").toLowerCase();
+    return haystack.includes(search.toLowerCase());
+  });
 
   return (
-    <header className="site-header">
-      <div className="container nav-wrap">
-        <Link to="/" className="brand">
-          <span className="brand-mark">Z</span>
-          <span>
-            ZELVON<span className="brand-light"> STUDIOS</span>
-            <small>Digital experiences, thoughtfully built.</small>
-          </span>
-        </Link>
-
-        <nav className={open ? "main-nav open" : "main-nav"}>
-          {navItems.map(([label, path]) => (
-            <NavLink key={path} to={path} end={path === "/"}>
-              {label}
-            </NavLink>
-          ))}
-        </nav>
-
-        <div className="nav-actions">
-          <button className="customize-btn" onClick={onCustomize}>
-            <Palette size={16}/> Customize
-          </button>
-          <Link
-            className="site-profile-btn"
-            to={accountUser ? (accountUser.uid === FOUNDER_UID ? "/founder/dashboard" : "/studio/dashboard") : "/studio"}
-            aria-label={accountUser ? "Open your Zelvon profile and portal" : "Sign in to your Zelvon account"}
-            title={accountUser ? (accountProfile?.displayName || accountUser.displayName || "My profile") : "Account sign in"}
-          >
-            {accountProfile?.photoUrl
-              ? <img src={accountProfile.photoUrl} alt="" />
-              : <UserRound size={19}/>}
-            <span>{accountUser ? "Profile" : "Sign in"}</span>
+    <>
+      <header className="site-header">
+        <div className="container nav-wrap">
+          <Link to="/" className="brand">
+            <span className="brand-mark">Z</span>
+            <span>ZELVON<span className="brand-light"> STUDIOS</span><small>Digital experiences, thoughtfully built.</small></span>
           </Link>
-          <Link className="nav-cta" to="/contact">
-            Start a project <ArrowUpRight size={16}/>
-          </Link>
-          <button className="icon-btn menu-btn" onClick={() => setOpen(!open)}>
-            {open ? <X/> : <Menu/>}
-          </button>
+          <nav className={open ? "main-nav open" : "main-nav"}>
+            {navItems.map(([label, path]) => <NavLink key={path} to={path} end={path === "/"}>{label}</NavLink>)}
+          </nav>
+          <div className="nav-actions">
+            <button className="customize-btn" onClick={onCustomize}><Palette size={16}/> Customize</button>
+            <button className="site-profile-btn" type="button" onClick={() => {setOpen(true);setSection("profile");setSelectedMember(null);}} aria-label="Open Zelvon Profile Centre" title="Profile Centre">
+              {accountProfile?.photoUrl ? <img src={accountProfile.photoUrl} alt=""/> : <UserRound size={19}/>}
+              <span>Profile</span>
+            </button>
+            <Link className="nav-cta" to="/contact">Start a project <ArrowUpRight size={16}/></Link>
+            <button className="icon-btn menu-btn" onClick={() => setOpen(!open)}>{open ? <X/> : <Menu/>}</button>
+          </div>
         </div>
-      </div>
-    </header>
+      </header>
+      {open && <div className="site-profile-backdrop" onMouseDown={e=>{if(e.target===e.currentTarget)setOpen(false);}}>
+        <section className="site-profile-centre" role="dialog" aria-modal="true" aria-label="Zelvon Profile Centre">
+          <aside className="site-profile-sidebar">
+            <div className="site-profile-brand"><span className="site-profile-symbol"><Users size={18}/></span><div><b>Zelvon Profile Centre</b><small>People, identity & access</small></div></div>
+            <div className="site-profile-user">
+              <span className="site-profile-avatar">{accountProfile?.photoUrl?<img src={accountProfile.photoUrl} alt=""/>:initials}</span>
+              <div><b>{accountUser ? displayName : "Guest visitor"}</b><small>{accountUser ? displayRole : "Public access"}</small></div>
+            </div>
+            <button className={section==="profile"?"active":""} onClick={()=>{setSection("profile");setSelectedMember(null);}}><UserRound size={17}/> My Profile</button>
+            <button className={section==="members"?"active":""} onClick={()=>{setSection("members");setSelectedMember(null);}}><Users size={17}/> Members</button>
+            {accountUser && <Link className="site-profile-portal-link" to={portalPath} onClick={()=>setOpen(false)}><Crown size={17}/>{isFounder?"Open Founder Portal":"Open Studio Portal"}<ArrowUpRight size={15}/></Link>}
+            <div className="site-profile-sidebar-foot"><span>Public profiles show roles and approved profile details only.</span><button onClick={()=>setOpen(false)}><X size={16}/> Close</button></div>
+          </aside>
+          <div className="site-profile-main">
+            <div className="site-profile-main-head"><div><span className="eyebrow">ZELVON STUDIOS</span><h2>{selectedMember ? "Member profile" : section==="members" ? "Our members" : "My profile"}</h2><p>{selectedMember ? "Public team profile" : section==="members" ? "Discover the people behind the studio." : "Your public identity and studio access."}</p></div><button className="icon-btn" onClick={()=>setOpen(false)} aria-label="Close profile centre"><X size={19}/></button></div>
+            {selectedMember ? <div className="site-public-profile-card">
+              <span className="site-public-avatar">{selectedMember.photoUrl?<img src={selectedMember.photoUrl} alt=""/>:(selectedMember.displayName||"Z").split(" ").map(x=>x[0]).slice(0,2).join("").toUpperCase()}</span>
+              <h3>{selectedMember.displayName||"Zelvon member"}</h3><span className="site-public-role">{selectedMember.id===FOUNDER_UID?"Founder":selectedMember.role||"Member"}</span>
+              <p>{selectedMember.bio||"A member of the Zelvon Studios team."}</p>
+              <button className="secondary-btn" onClick={()=>setSelectedMember(null)}>Back to members</button>
+            </div> : section==="members" ? <div className="site-members-content">
+              <label className="site-members-search"><Search size={17}/><input value={search} onChange={e=>setSearch(e.target.value)} placeholder="Search members by name or role..."/></label>
+              <div className="site-members-grid">{visibleMembers.map(member=><button className="site-member-card" key={member.id} onClick={()=>setSelectedMember(member)}>
+                <span className="site-public-avatar small">{member.photoUrl?<img src={member.photoUrl} alt=""/>:(member.displayName||"Z").split(" ").map(x=>x[0]).slice(0,2).join("").toUpperCase()}</span>
+                <span className="site-member-copy"><b>{member.displayName||"Zelvon member"}</b><small>{member.id===FOUNDER_UID?"Founder":member.role||"Member"}</small></span>
+                <ArrowUpRight size={16}/>
+              </button>)}
+              {visibleMembers.length===0&&<p className="site-members-empty">No public member profiles found yet.</p>}</div>
+            </div> : <div className="site-my-profile">
+              <div className="site-public-profile-card compact"><span className="site-public-avatar">{accountProfile?.photoUrl?<img src={accountProfile.photoUrl} alt=""/>:initials}</span><h3>{accountUser?displayName:"Guest visitor"}</h3><span className="site-public-role">{accountUser?displayRole:"Not signed in"}</span><p>{accountProfile?.bio||"Add a short introduction to your public Zelvon profile."}</p></div>
+              <div className="site-profile-facts"><div><small>PUBLIC ROLE</small><b>{accountUser?displayRole:"Guest"}</b></div><div><small>ACCOUNT</small><b>{accountUser?(isFounder?"Founder account":"Studio team account"):"Visitor"}</b></div><div><small>VISIBILITY</small><b>{accountUser?"Visible in Members":"Browse public members"}</b></div></div>
+              {accountUser ? <Link className="primary-btn" to={portalPath} onClick={()=>setOpen(false)}>{isFounder?"Open Founder Portal":"Open Studio Portal"} <ArrowUpRight size={16}/></Link> : <Link className="primary-btn" to="/studio" onClick={()=>setOpen(false)}>Sign in to your account <ArrowUpRight size={16}/></Link>}
+            </div>}
+          </div>
+        </section>
+      </div>}
+    </>
   );
 }
 
