@@ -67,3 +67,10 @@ The output is in `dist/`. The Firebase Hosting config is included, but deploying
 ## Current scope
 
 This is Phase 1: visual website + route structure + Firebase-ready security foundation. It does not yet include a live admin content editor, staff invitation backend, AI model endpoint, file uploads, or real analytics collection. Those require secure backend configuration and should be added in later phases.
+
+
+## December 2026 update
+- Added anonymous, path-only public page-view tracking for Founder analytics.
+- Added a private Founder revenue and expense ledger.
+- Added automatic light/dark text and surface contrast for custom page backgrounds.
+- Updated Firestore rules for the new analytics and finance collections.
