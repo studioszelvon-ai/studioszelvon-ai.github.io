@@ -393,10 +393,25 @@ function ImageBand() {
   );
 }
 
+function StudioCapabilities() {
+  const items = [
+    {icon:PanelsTopLeft,number:"01",title:"Digital experiences",copy:"Responsive websites with clear structure, polished interfaces and thoughtful interactions.",tag:"DESIGN + DEVELOPMENT"},
+    {icon:MessagesSquare,number:"02",title:"Online communities",copy:"Discord spaces with purposeful channels, roles, onboarding and moderation systems.",tag:"COMMUNITY BUILDING"},
+    {icon:Gamepad2,number:"03",title:"Interactive worlds",copy:"Roblox game concepts and engaging experiences built around a strong idea.",tag:"GAME DEVELOPMENT"},
+    {icon:Bot,number:"04",title:"Smart solutions",copy:"Practical AI ideas, automation and quality checks that make digital work smoother.",tag:"INNOVATION"}
+  ];
+  return <section className="capabilities-section"><div className="container"><div className="capabilities-heading"><div><span className="eyebrow">ONE STUDIO. MANY POSSIBILITIES.</span><h2>From first sketch <span className="gradient-text">to launch day.</span></h2><p>Bring the idea. We help shape the digital experience around it.</p></div><Link className="text-btn" to="/services">Explore all services <ArrowRight size={16}/></Link></div><div className="capability-grid">{items.map((item,i)=>{const Icon=item.icon;return <motion.article className="capability-card" key={item.number} whileHover={{y:-7}} transition={{duration:.2}}><div className="capability-card-top"><span>{item.number} / 04</span><span className="capability-icon"><Icon size={21}/></span></div><span className="capability-tag">{item.tag}</span><h3>{item.title}</h3><p>{item.copy}</p><Link to="/contact" aria-label={"Discuss "+item.title}>Discuss a project <ArrowUpRight size={15}/></Link><span className="capability-glow"/></motion.article>})}</div></div></section>;
+}
+
+function WorkProcess() {
+ const steps=[["01","Discover","We listen to the idea, goals and people it's for."],["02","Shape","We map the experience and agree on a clear direction."],["03","Build","We create, test and refine the work with care."],["04","Launch","We help bring it into the world and improve from feedback."]];
+ return <section className="container process-section"><div className="process-intro"><span className="eyebrow">A CLEAR WAY FORWARD</span><h2>Good work, <span className="gradient-text">without the guesswork.</span></h2><p>A simple process keeps every project focused, collaborative and moving.</p></div><div className="process-steps">{steps.map(([n,t,d])=><div className="process-step" key={n}><span>{n}</span><div><b>{t}</b><p>{d}</p></div></div>)}</div></section>;
+}
+
 function Home() {
   return (
     <PageMotion>
-      <Hero/><Impact/><ServicesPreview/><ImageBand/>
+      <Hero/><StudioCapabilities/><Impact/><ServicesPreview/><WorkProcess/><ImageBand/>
       <section className="container closing-cta">
         <div>
           <span className="eyebrow">HAVE AN IDEA?</span>
