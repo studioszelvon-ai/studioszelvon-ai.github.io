@@ -19,9 +19,9 @@ import {
   signInWithEmailAndPassword,
   signOut
 } from "firebase/auth";
-import { auth, db, storage } from "./firebase";
+import { auth, db } from "./firebase";
 import { addDoc, collection, doc, getDoc, onSnapshot, serverTimestamp, updateDoc } from "firebase/firestore";
-import { getDownloadURL, ref as storageRef, uploadBytes } from "firebase/storage";
+
 import { BarChart, Bar, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 import { FounderTools, StudioTools } from "./Portal";
 import { services, navItems, impactItems, galleryImages } from "./data";
@@ -136,22 +136,6 @@ function Header({ onCustomize }) {
     } catch(e) { setProfileMessage(e.message || "Could not save your profile."); }
     finally { setProfileBusy(false); }
   }
-  async function uploadProfilePhoto(file) {
-    if (!accountUser || !file) return;
-    if (!file.type.startsWith("image/")) {setProfileMessage("Choose an image file.");return;}
-    if (file.size > 3*1024*1024) {setProfileMessage("Please choose an image under 3 MB.");return;}
-    setProfileBusy(true);setProfileMessage("");
-    try {
-      const imageRef=storageRef(storage,"publicProfilePhotos/"+accountUser.uid+"/avatar");
-      await uploadBytes(imageRef,file,{contentType:file.type});
-      const photoUrl=await getDownloadURL(imageRef);
-      await updateDoc(doc(db,"publicProfiles",accountUser.uid),{photoUrl,updatedAt:serverTimestamp()});
-      setAccountProfile(prev=>({...prev,photoUrl}));
-      setProfileMessage("Profile picture updated.");
-    } catch(e) {setProfileMessage(e.message||"Could not upload profile picture.");}
-    finally {setProfileBusy(false);}
-  }
-
   const visibleMembers = members.filter(member => {
     const haystack = [member.displayName, member.username, member.role, member.bio].join(" ").toLowerCase();
     return haystack.includes(search.toLowerCase());
@@ -210,7 +194,7 @@ function Header({ onCustomize }) {
               {visibleMembers.length===0&&<p className="site-members-empty">No public member profiles found yet.</p>}</div>
             </div> : <div className="site-my-profile">
               <div className="site-public-profile-card compact"><span className="site-public-avatar">{accountProfile?.photoUrl?<img src={accountProfile.photoUrl} alt=""/>:initials}</span><h3>{accountUser?displayName:"Guest visitor"}</h3><span className="site-public-role">{accountUser?displayRole:"Not signed in"}</span><p>{accountProfile?.bio||"Add a short introduction to your public Zelvon profile."}</p><div className="site-public-links">{accountProfile?.instagramUrl&&<a href={accountProfile.instagramUrl} target="_blank" rel="noreferrer"><Instagram size={16}/> Instagram</a>}{accountProfile?.discordUrl&&<a href={accountProfile.discordUrl} target="_blank" rel="noreferrer"><MessageCircle size={16}/> Discord</a>}{accountProfile?.websiteUrl&&<a href={accountProfile.websiteUrl} target="_blank" rel="noreferrer"><Globe size={16}/> Website / Contact</a>}</div></div>
-              {accountUser&&<div className="site-profile-editor"><b>Edit your public profile</b><label className="site-photo-upload"><Camera size={16}/> Change profile picture<input type="file" accept="image/*" disabled={profileBusy} onChange={e=>uploadProfilePhoto(e.target.files?.[0])}/></label><label>Display name<input maxLength={60} value={profileDraft.displayName} onChange={e=>setProfileDraft(v=>({...v,displayName:e.target.value}))}/></label><label>Bio<textarea maxLength={240} rows={3} value={profileDraft.bio} onChange={e=>setProfileDraft(v=>({...v,bio:e.target.value}))}/></label><label>Instagram URL<input type="url" value={profileDraft.instagramUrl} onChange={e=>setProfileDraft(v=>({...v,instagramUrl:e.target.value}))} placeholder="https://instagram.com/..."/></label><label>Discord URL<input type="url" value={profileDraft.discordUrl} onChange={e=>setProfileDraft(v=>({...v,discordUrl:e.target.value}))} placeholder="https://discord.gg/..."/></label><label>Website / contact URL<input type="url" value={profileDraft.websiteUrl} onChange={e=>setProfileDraft(v=>({...v,websiteUrl:e.target.value}))} placeholder="https://..."/></label><button className="primary-btn" disabled={profileBusy} onClick={savePublicProfile}><Save size={16}/>{profileBusy?"Saving...":"Save public profile"}</button>{profileMessage&&<p className="site-profile-message">{profileMessage}</p>}</div>
+              {accountUser&&<div className="site-profile-editor"><b>Edit your public profile</b><label>Display name<input maxLength={60} value={profileDraft.displayName} onChange={e=>setProfileDraft(v=>({...v,displayName:e.target.value}))}/></label><label>Bio<textarea maxLength={240} rows={3} value={profileDraft.bio} onChange={e=>setProfileDraft(v=>({...v,bio:e.target.value}))}/></label><label>Instagram URL<input type="url" value={profileDraft.instagramUrl} onChange={e=>setProfileDraft(v=>({...v,instagramUrl:e.target.value}))} placeholder="https://instagram.com/..."/></label><label>Discord URL<input type="url" value={profileDraft.discordUrl} onChange={e=>setProfileDraft(v=>({...v,discordUrl:e.target.value}))} placeholder="https://discord.gg/..."/></label><label>Website / contact URL<input type="url" value={profileDraft.websiteUrl} onChange={e=>setProfileDraft(v=>({...v,websiteUrl:e.target.value}))} placeholder="https://..."/></label><button className="primary-btn" disabled={profileBusy} onClick={savePublicProfile}><Save size={16}/>{profileBusy?"Saving...":"Save public profile"}</button>{profileMessage&&<p className="site-profile-message">{profileMessage}</p>}</div>
               <div className="site-profile-facts"><div><small>PUBLIC ROLE</small><b>{accountUser?displayRole:"Guest"}</b></div><div><small>ACCOUNT</small><b>{accountUser?(isFounder?"Founder account":"Studio team account"):"Visitor"}</b></div><div><small>VISIBILITY</small><b>{accountUser?"Visible in Members":"Browse public members"}</b></div></div>
               {accountUser ? <Link className="primary-btn" to={portalPath} onClick={()=>setOpen(false)}>{isFounder?"Open Founder Portal":"Open Studio Portal"} <ArrowUpRight size={16}/></Link> : <Link className="primary-btn" to="/studio" onClick={()=>setOpen(false)}>Sign in to your account <ArrowUpRight size={16}/></Link>}
             </div>}
