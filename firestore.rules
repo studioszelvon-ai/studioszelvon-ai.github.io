@@ -47,7 +47,7 @@ service cloud.firestore {
         && (request.resource.data.permissions.get('warnStaff', false) != true || staffProfile().permissions.get('warnStaff', false) == true)
         && (request.resource.data.permissions.get('suspendStaff', false) != true || staffProfile().permissions.get('suspendStaff', false) == true)
         && (request.resource.data.permissions.get('viewDiscipline', false) != true || staffProfile().permissions.get('viewDiscipline', false) == true)
-        && (request.resource.data.permissions.manageAnnouncements != true || staffProfile().permissions.manageAnnouncements == true)
+        && (request.resource.data.permissions.get('manageAnnouncements', false) != true || staffProfile().permissions.get('manageAnnouncements', false) == true)
         && (request.resource.data.permissions.get('viewAuditLog', false) != true || staffProfile().permissions.get('viewAuditLog', false) == true);
     }
 
