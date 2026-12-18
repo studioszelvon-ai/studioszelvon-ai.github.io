@@ -101,8 +101,11 @@ service cloud.firestore {
     match /publicFeedback/{submissionId} {
       allow create: if request.resource.data.keys().hasAll(['name','message','status','createdAt'])
         && request.resource.data.keys().hasOnly(['name','message','status','createdAt'])
-        && request.resource.data.name is string && request.resource.data.name.size() <= 80
-        && request.resource.data.message is string && request.resource.data.message.size() > 0 && request.resource.data.message.size() <= 2000
+        && request.resource.data.name is string
+        && request.resource.data.name.size() <= 80
+        && request.resource.data.message is string
+        && request.resource.data.message.size() > 0
+        && request.resource.data.message.size() <= 2000
         && request.resource.data.status == 'New';
       allow read, delete: if isFounder() || staffCan('manageFeedback');
       allow update: if isFounder() || (staffCan('manageFeedback')
@@ -111,7 +114,6 @@ service cloud.firestore {
     }
 
     match /staffUsernames/{username} {
-      // Username login needs a single-document lookup; do not allow public collection listing.
       allow get: if true;
       allow list: if false;
       allow create, update, delete: if isFounder();
@@ -150,71 +152,7 @@ service cloud.firestore {
         && request.resource.data.path is string
         && request.resource.data.path.size() <= 120
         && request.resource.data.day is string
-        && request.resource.data.day.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}
-
-    match /workspace/{document=**} {
-      allow read: if isFounder() || activeStaff();
-      allow write: if isFounder() || staffCan('manageTasks');
-    }
-
-    match /staffProfiles/{uid} {
-      allow read: if isFounder()
-        || (signedIn() && request.auth.uid == uid)
-        || staffCan('manageStaff');
-      allow create, delete: if isFounder();
-      allow update: if isFounder()
-        || (staffCan('manageStaff')
-          && uid != request.auth.uid
-          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['role','active','status','warningCount','permissions','updatedAt'])
-          && (request.resource.data.role == resource.data.role
-            || (request.resource.data.role != resource.data.role && (staffCan('promoteStaff') || staffCan('demoteStaff') || staffCan('manageRoles'))))
-          && (request.resource.data.active == resource.data.active
-            || staffCan('suspendStaff'))
-          && (request.resource.data.warningCount == resource.data.warningCount
-            || staffCan('warnStaff'))
-          && (request.resource.data.permissions == resource.data.permissions
-            || (staffCan('editStaffPermissions') && permissionsWithinCaller())));
-    }
-
-    match /staffRoles/{roleId} {
-      allow read: if isFounder() || staffCan('manageRoles');
-      allow create, update: if isFounder()
-        || (staffCan('manageRoles')
-          && request.resource.data.keys().hasAll(['name','permissions'])
-          && permissionsWithinCaller());
-      allow delete: if isFounder() || staffCan('manageRoles');
-    }
-
-    match /staffDiscipline/{recordId} {
-      allow read: if isFounder() || staffCan('viewDiscipline') || staffCan('viewAuditLog');
-      allow create: if isFounder()
-        || (request.resource.data.staffUid != request.auth.uid
-          && request.resource.data.reason is string
-          && request.resource.data.reason.size() > 0
-          && request.resource.data.reason.size() <= 1000
-          && ((request.resource.data.type == 'warning' && staffCan('warnStaff'))
-            || (request.resource.data.type == 'promotion' && staffCan('promoteStaff'))
-            || (request.resource.data.type == 'demotion' && staffCan('demoteStaff'))
-            || (request.resource.data.type == 'suspension' && staffCan('suspendStaff'))
-            || (request.resource.data.type == 'reinstate' && staffCan('suspendStaff'))));
-      allow update, delete: if isFounder();
-    }
-
-    match /workspaceTasks/{taskId} {
-      allow create, delete: if isFounder();
-      allow read: if isFounder()
-        || (activeStaff() && resource.data.assignedUid == request.auth.uid);
-      allow update: if isFounder()
-        || (activeStaff()
-          && resource.data.assignedUid == request.auth.uid
-          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status','updatedAt']));
-    }
-
-    match /{document=**} {
-      allow read, write: if false;
-    }
-  }
-});
+        && request.resource.data.day.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}$');
       allow read: if isFounder() || staffCan('viewAnalytics');
       allow update, delete: if isFounder();
     }
