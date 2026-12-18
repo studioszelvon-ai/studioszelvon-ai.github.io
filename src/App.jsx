@@ -258,13 +258,14 @@ function Hero() {
           {home.description || "We design digital experiences, build online communities and create technology that helps ideas move forward."}
         </p>
         <div className="hero-actions">
-          <Link className="primary-btn" to="/services">
-            Explore our services <ArrowRight size={17}/>
+          <Link className="primary-btn" to="/contact">
+            Tell us your idea <ArrowRight size={17}/>
           </Link>
-          <Link className="text-btn" to="/about">
-            Meet the studio <ArrowUpRight size={16}/>
+          <Link className="text-btn" to="/services">
+            Explore what we build <ArrowUpRight size={16}/>
           </Link>
         </div>
+        <div className="hero-reassurance"><ShieldCheck size={15}/><span>No-pressure first conversation · Clear next steps · Built around your goals</span></div>
         <div className="hero-proof">
           <div className="avatar-stack"><span>T</span><span>Z</span><span>✦</span></div>
           <p>Built around ideas, people<br/>and meaningful experiences.</p>
@@ -408,10 +409,24 @@ function WorkProcess() {
  return <section className="container process-section"><div className="process-intro"><span className="eyebrow">A CLEAR WAY FORWARD</span><h2>Good work, <span className="gradient-text">without the guesswork.</span></h2><p>A simple process keeps every project focused, collaborative and moving.</p></div><div className="process-steps">{steps.map(([n,t,d])=><div className="process-step" key={n}><span>{n}</span><div><b>{t}</b><p>{d}</p></div></div>)}</div></section>;
 }
 
+function ProjectConfidence() {
+ const points=[
+  ["A real conversation","Tell us what you want to achieve. You don't need a perfect brief."],
+  ["A clear direction","We'll discuss scope, priorities and a sensible next step before work begins."],
+  ["A thoughtful build","The focus stays on useful, polished work—not unnecessary complexity."]
+ ];
+ const audiences=[
+  ["Starting something new","Turn a rough idea into a clear digital starting point."],
+  ["Growing a community","Create a space people understand, enjoy and want to return to."],
+  ["Improving what exists","Refresh a website or digital experience that no longer fits."]
+ ];
+ return <section className="confidence-section"><div className="container"><div className="confidence-head"><span className="eyebrow">YOUR IDEA HAS A PLACE HERE</span><h2>Not sure where to start? <span className="gradient-text">That's what we're here for.</span></h2><p>You bring the goal. We'll help work out the right digital solution—one practical step at a time.</p></div><div className="confidence-grid">{audiences.map(([title,copy],i)=><article className="confidence-card" key={title}><span>0{i+1}</span><h3>{title}</h3><p>{copy}</p></article>)}</div><div className="confidence-bottom"><div><span className="eyebrow">A SIMPLE, TRANSPARENT APPROACH</span><div className="confidence-points">{points.map(([title,copy])=><div key={title}><CheckCircle2 size={17}/><p><b>{title}</b><small>{copy}</small></p></div>)}</div></div><aside className="confidence-cta"><Sparkles size={22}/><h3>Let's make your next move a good one.</h3><p>Share a little about your idea. We'll take it from there.</p><Link className="primary-btn" to="/contact">Start your project <ArrowUpRight size={17}/></Link><small>Friendly first step. No commitment required.</small></aside></div></div></section>;
+}
+
 function Home() {
   return (
     <PageMotion>
-      <Hero/><StudioCapabilities/><Impact/><ServicesPreview/><WorkProcess/><ImageBand/>
+      <Hero/><StudioCapabilities/><ProjectConfidence/><ServicesPreview/><WorkProcess/><Impact/><ImageBand/>
       <section className="container closing-cta">
         <div>
           <span className="eyebrow">HAVE AN IDEA?</span>
